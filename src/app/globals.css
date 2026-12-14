@@ -1,27 +1,55 @@
-@import "tailwindcss";
-@import "@heroui/styles"; 
 
-/* :root {
-  --background: #ffffff;
-  --foreground: #171717;
+@import "tailwindcss";
+@import "@heroui/styles";
+
+:root {
+    color-scheme: light;
+
+    --background: #FFF7ED;
+    --foreground: #302521;
+    --card: #FFFFFF;
+    --heading: #211A17;
+
+    --primary: #D93636;
+    --primary-foreground: #FFFFFF;
+
+    --secondary: #FCE8DC;
+    --accent: #286747;
+
+    --border: #E9D8C9;
+    --muted: #786A61;
+}
+
+.dark {
+    color-scheme: dark;
+
+    --background: #211A17;
+    --foreground: #FFF7ED;
+    --card: #302521;
+    --heading: #FFF7ED;
+
+    --primary: #F05A50;
+    --primary-foreground: #FFFFFF;
+
+    --secondary: #41312B;
+    --accent: #83C69A;
+
+    --border: #514039;
+    --muted: #C3B1A5;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-heading: var(--heading);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-} */
+    --color-secondary: var(--secondary);
+    --color-accent: var(--accent);
+
+    --color-border: var(--border);
+    --color-muted: var(--muted);
+}
