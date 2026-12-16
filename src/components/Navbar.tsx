@@ -6,6 +6,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
     ChevronDown,
+    ClipboardCheck,
+    ClipboardList,
     House,
     LayoutDashboard,
     LogOut,
@@ -13,12 +15,14 @@ import {
     Moon,
     Settings,
     Sun,
+    Users,
     UtensilsCrossed,
     X,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useTheme } from "@/components/Theme";
 import { useSessionUser } from "@/components/SessionProvider";
+import { api } from "@/lib/api";
 import logo from "@/assets/NavLogo.png";
 
 const baseLinks = [
@@ -35,7 +39,64 @@ export default function Navbar() {
     const [mobileOpen, setMobileOpen] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const [loggingOut, setLoggingOut] = useState(false);
+    const [pendingOrdersCount, setPendingOrdersCount] = useState<number | null>(
+        null
+    );
+    const [pendingProductsCount, setPendingProductsCount] = useState<
+        number | null
+    >(null);
     const menuRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (user?.role !== "admin") {
+            setPendingOrdersCount(null);
+            setPendingProductsCount(null);
+            return;
+        }
+
+        let cancelled = false;
+        const refreshAdminCounts = () => {
+            api.get<{
+                stats?: { pendingOrders?: number; pendingProducts?: number };
+            }>("/api/dashboard/admin")
+                .then((data) => {
+                    if (!cancelled) {
+                        setPendingOrdersCount(
+                            typeof data?.stats?.pendingOrders === "number"
+                                ? data.stats.pendingOrders
+                                : 0
+                        );
+                        setPendingProductsCount(
+                            typeof data?.stats?.pendingProducts === "number"
+                                ? data.stats.pendingProducts
+                                : 0
+                        );
+                    }
+                })
+                .catch(() => {
+                    // Keep previous counts if refresh fails
+                });
+        };
+
+        refreshAdminCounts();
+        window.addEventListener("pizzahub:orders-updated", refreshAdminCounts);
+        window.addEventListener(
+            "pizzahub:products-updated",
+            refreshAdminCounts
+        );
+
+        return () => {
+            cancelled = true;
+            window.removeEventListener(
+                "pizzahub:orders-updated",
+                refreshAdminCounts
+            );
+            window.removeEventListener(
+                "pizzahub:products-updated",
+                refreshAdminCounts
+            );
+        };
+    }, [user?.role, pathname]);
 
     useEffect(() => {
         setMobileOpen(false);
@@ -58,21 +119,56 @@ export default function Navbar() {
         return () => document.removeEventListener("mousedown", handler);
     }, [menuOpen]);
 
-    const links = user
+    const links: Array<{
+        name: string;
+        href: string;
+        matchPath?: string;
+        exact?: boolean;
+        icon: typeof House;
+        badge?: number | null;
+    }> = user
         ? [
               ...baseLinks,
               {
                   name: "Dashboard",
                   href: "/dashboard",
+                  exact: user.role === "admin",
                   icon: LayoutDashboard,
               },
+              ...(user.role === "admin"
+                  ? [
+                        {
+                            name: "Product Approvals",
+                            href: "/dashboard/approvals",
+                            matchPath: "/dashboard/approvals",
+                            icon: ClipboardCheck,
+                            badge: pendingProductsCount,
+                        },
+                        {
+                            name: "Pending Orders",
+                            href: "/dashboard/orders?status=pending",
+                            matchPath: "/dashboard/orders",
+                            icon: ClipboardList,
+                            badge: pendingOrdersCount,
+                        },
+                        {
+                            name: "Manage Users",
+                            href: "/dashboard/users",
+                            matchPath: "/dashboard/users",
+                            icon: Users,
+                        },
+                    ]
+                  : []),
           ]
         : baseLinks;
 
-    const isActive = (href: string) =>
-        href === "/"
-            ? pathname === "/"
-            : pathname === href || pathname.startsWith(`${href}/`);
+    const isActive = (href: string, matchPath?: string, exact?: boolean) => {
+        const target = matchPath || href;
+        if (exact || target === "/") {
+            return pathname === target;
+        }
+        return pathname === target || pathname.startsWith(`${target}/`);
+    };
 
     const handleLogout = async () => {
         if (loggingOut) return;
@@ -146,22 +242,28 @@ export default function Navbar() {
                 </Link>
 
                 <div className="hidden items-center gap-1 md:flex">
-                    {links.map(({ name, href, icon: Icon }) => {
-                        const active = isActive(href);
+                    {links.map(
+                        ({ name, href, matchPath, exact, icon: Icon, badge }) => {
+                            const active = isActive(href, matchPath, exact);
 
-                        return (
-                            <Link
-                                key={href}
-                                href={href}
-                                aria-current={active ? "page" : undefined}
-                                className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
-                                    active
-                                        ? "bg-secondary text-primary"
-                                        : "text-foreground hover:bg-secondary hover:text-primary"
-                                }`}
-                            >
+                            return (
+                                <Link
+                                    key={href}
+                                    href={href}
+                                    aria-current={active ? "page" : undefined}
+                                    className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors ${
+                                        active
+                                            ? "bg-secondary text-primary"
+                                            : "text-foreground hover:bg-secondary hover:text-primary"
+                                    }`}
+                                >
                                 <Icon size={17} aria-hidden="true" />
                                 <span>{name}</span>
+                                {typeof badge === "number" && (
+                                    <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-bold leading-none text-amber-700 dark:text-amber-300">
+                                        {badge}
+                                    </span>
+                                )}
                             </Link>
                         );
                     })}
@@ -280,21 +382,29 @@ export default function Navbar() {
             {mobileOpen && (
                 <div className="border-t border-border bg-card px-4 pb-5 pt-3 md:hidden">
                     <div className="flex flex-col gap-1">
-                        {links.map(({ name, href, icon: Icon }) => {
-                            const active = isActive(href);
+                        {links.map(
+                            ({ name, href, matchPath, exact, icon: Icon, badge }) => {
+                                const active = isActive(href, matchPath, exact);
 
                             return (
                                 <Link
                                     key={href}
                                     href={href}
-                                    className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+                                    className={`flex items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
                                         active
                                             ? "bg-secondary text-primary"
                                             : "text-foreground hover:bg-secondary hover:text-primary"
                                     }`}
                                 >
-                                    <Icon size={17} />
-                                    {name}
+                                    <span className="flex items-center gap-2.5">
+                                        <Icon size={17} />
+                                        {name}
+                                    </span>
+                                    {typeof badge === "number" && (
+                                        <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-bold text-amber-700 dark:text-amber-300">
+                                            {badge}
+                                        </span>
+                                    )}
                                 </Link>
                             );
                         })}

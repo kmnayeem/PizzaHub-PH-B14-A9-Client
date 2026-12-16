@@ -47,6 +47,7 @@ function BrowseContent() {
     );
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
+    const [rangeError, setRangeError] = useState("");
     const [page, setPage] = useState(1);
 
     const [products, setProducts] = useState<ProductCardData[]>([]);
@@ -84,6 +85,34 @@ function BrowseContent() {
 
     const loadProducts = useCallback(
         async (signal?: AbortSignal) => {
+            const trimmedMin = minPrice.trim();
+            const trimmedMax = maxPrice.trim();
+            const hasMin = trimmedMin !== "";
+            const hasMax = trimmedMax !== "";
+            const parsedMin = hasMin ? Number(trimmedMin) : null;
+            const parsedMax = hasMax ? Number(trimmedMax) : null;
+
+            if (hasMin && (!Number.isFinite(parsedMin) || parsedMin! < 0)) {
+                setRangeError("Minimum price must be 0 or greater.");
+                setLoading(false);
+                return;
+            }
+
+            if (hasMax && (!Number.isFinite(parsedMax) || parsedMax! < 0)) {
+                setRangeError("Maximum price must be 0 or greater.");
+                setLoading(false);
+                return;
+            }
+
+            if (hasMin && hasMax && parsedMin! > parsedMax!) {
+                setRangeError(
+                    "Minimum price cannot be greater than maximum price."
+                );
+                setLoading(false);
+                return;
+            }
+
+            setRangeError("");
             setLoading(true);
             setError("");
 
@@ -91,8 +120,8 @@ function BrowseContent() {
                 const query = buildQuery({
                     search,
                     category,
-                    minPrice,
-                    maxPrice,
+                    minPrice: hasMin ? trimmedMin : undefined,
+                    maxPrice: hasMax ? trimmedMax : undefined,
                     sort,
                     page,
                     limit: 9,
@@ -145,6 +174,7 @@ function BrowseContent() {
         setCategory("");
         setMinPrice("");
         setMaxPrice("");
+        setRangeError("");
         setSort("newest");
         setPage(1);
     };
@@ -317,6 +347,12 @@ function BrowseContent() {
                             </div>
                         </div>
                     </div>
+
+                    {rangeError && (
+                        <div className="lg:col-span-12 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-xs font-semibold text-red-600 dark:text-red-300">
+                            {rangeError}
+                        </div>
+                    )}
                 </div>
             </div>
 

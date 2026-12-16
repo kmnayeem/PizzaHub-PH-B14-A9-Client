@@ -80,8 +80,9 @@ function EditProductContent() {
         if (submitting) return;
         setSubmitting(true);
         try {
-            await api.patch(`/api/products/${productId}`, values);
+            await api.patch("/api/products/" + productId, values);
             toast.success("Product updated.");
+            window.dispatchEvent(new Event("pizzahub:products-updated"));
             router.push("/dashboard/products");
         } catch (err) {
             toast.error(

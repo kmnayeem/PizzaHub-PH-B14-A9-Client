@@ -199,24 +199,31 @@ export default function PremiumPanel({
                                         Premium Membership Active
                                     </p>
                                     <p className="mt-1 text-xs leading-5 text-muted">
-                                        You already have Premium. You can add pizza
-                                        products and manage unlimited orders.
+                                        {user?.role === "vendor"
+                                            ? "You already have Premium. You can add pizza products and manage unlimited orders."
+                                            : "Premium membership is active on your account."}
                                     </p>
-                                    <div className="mt-4 flex flex-wrap gap-2">
-                                        <Link
-                                            href="/dashboard/products/new"
-                                            className={ui.btnPrimary}
-                                        >
-                                            <Package size={16} />
-                                            Add Product
-                                        </Link>
-                                        <Link
-                                            href="/dashboard/products"
-                                            className={ui.btnSecondary}
-                                        >
-                                            My Products
-                                        </Link>
-                                    </div>
+                                    {user?.role === "vendor" && (
+                                        <div className="mt-4 flex flex-wrap gap-2">
+                                            <Link
+                                                href="/dashboard/products/new"
+                                                className={ui.btnPrimary}
+                                            >
+                                                <Package size={16} />
+                                                Add Product
+                                            </Link>
+                                            <Link
+                                                href="/dashboard/products"
+                                                className={ui.btnSecondary}
+                                            >
+                                                My Products
+                                            </Link>
+                                        </div>
+                                    )}
+                                </div>
+                            ) : user?.role === "customer" ? (
+                                <div className="rounded-2xl border border-border bg-secondary/40 p-4 text-sm leading-6 text-muted">
+                                    Premium membership upgrades are not offered on customer accounts.
                                 </div>
                             ) : !user ? (
                                 <div className="space-y-3">

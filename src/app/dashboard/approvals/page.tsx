@@ -74,6 +74,7 @@ export default function ApprovalsPage() {
         try {
             await api.patch(`/api/admin/products/${product.id}/approve`);
             toast.success(`Approved "${product.name}".`);
+            window.dispatchEvent(new Event("pizzahub:products-updated"));
             await loadPending();
         } catch (err) {
             toast.error(
@@ -100,6 +101,7 @@ export default function ApprovalsPage() {
             toast.success(`Rejected "${target.name}".`);
             setRejecting(null);
             setReason("");
+            window.dispatchEvent(new Event("pizzahub:products-updated"));
             await loadPending();
         } catch (err) {
             toast.error(

@@ -320,6 +320,7 @@ function AdminProducts() {
         try {
             await api.patch(`/api/admin/products/${product.id}/approve`);
             toast.success(`Approved "${product.name}".`);
+            window.dispatchEvent(new Event("pizzahub:products-updated"));
             await loadProducts();
         } catch (err) {
             toast.error(
@@ -346,6 +347,7 @@ function AdminProducts() {
             toast.success(`Rejected "${target.name}".`);
             setRejecting(null);
             setReason("");
+            window.dispatchEvent(new Event("pizzahub:products-updated"));
             await loadProducts();
         } catch (err) {
             toast.error(
@@ -364,6 +366,7 @@ function AdminProducts() {
             await api.delete(`/api/products/${target.id}`);
             toast.success(`Deleted "${target.name}".`);
             setDeleting(null);
+            window.dispatchEvent(new Event("pizzahub:products-updated"));
             await loadProducts();
         } catch (err) {
             toast.error(

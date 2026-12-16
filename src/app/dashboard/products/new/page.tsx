@@ -69,6 +69,7 @@ export default function NewProductPage() {
         try {
             await api.post("/api/products", values);
             toast.success("Product submitted for admin approval.");
+            window.dispatchEvent(new Event("pizzahub:products-updated"));
             router.push("/dashboard/products");
         } catch (err) {
             toast.error(

@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import { Eye, Search, Users } from "lucide-react";
+import { Eye, Search, UserX, Users } from "lucide-react";
+import toast from "react-hot-toast";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import Modal from "@/components/ui/Modal";
 import Pagination from "@/components/ui/Pagination";
 import StatusBadge from "@/components/StatusBadge";
@@ -47,6 +49,8 @@ export default function AdminUsersPage() {
     const [error, setError] = useState("");
     const [detail, setDetail] = useState<UserDetail | null>(null);
     const [detailLoading, setDetailLoading] = useState(false);
+    const [deactivating, setDeactivating] = useState<AdminUser | null>(null);
+    const [actionLoading, setActionLoading] = useState(false);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -106,6 +110,28 @@ export default function AdminUsersPage() {
             setDetail(user);
         } finally {
             setDetailLoading(false);
+        }
+    };
+
+    const handleDeactivate = async () => {
+        if (!deactivating || actionLoading) return;
+        setActionLoading(true);
+        try {
+            const data = await api.patch<{
+                message?: string;
+                deactivatedProducts?: number;
+            }>(`/api/admin/users/${deactivating.id}/deactivate`);
+            toast.success(data.message || "User account deactivated.");
+            setDeactivating(null);
+            await loadUsers();
+        } catch (err) {
+            toast.error(
+                err instanceof Error
+                    ? err.message
+                    : "Unable to deactivate user account."
+            );
+        } finally {
+            setActionLoading(false);
         }
     };
 
@@ -183,10 +209,11 @@ export default function AdminUsersPage() {
                                     <tr>
                                         <th className={ui.th}>User</th>
                                         <th className={ui.th}>Role</th>
+                                        <th className={ui.th}>Status</th>
                                         <th className={ui.th}>Premium</th>
                                         <th className={ui.th}>Verified</th>
                                         <th className={ui.th}>Joined</th>
-                                        <th className={ui.th}>Details</th>
+                                        <th className={ui.th}>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border">
@@ -212,6 +239,17 @@ export default function AdminUsersPage() {
                                                 />
                                             </td>
                                             <td className={ui.td}>
+                                                {user.disabled ? (
+                                                    <span className="inline-flex rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 text-[11px] font-bold text-red-700 dark:text-red-300">
+                                                        Deactivated
+                                                    </span>
+                                                ) : (
+                                                    <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                                                        Active
+                                                    </span>
+                                                )}
+                                            </td>
+                                            <td className={ui.td}>
                                                 {user.role === "vendor" ? (
                                                     <StatusBadge
                                                         value={
@@ -234,14 +272,29 @@ export default function AdminUsersPage() {
                                                 {formatDate(user.createdAt)}
                                             </td>
                                             <td className={ui.td}>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => openDetail(user)}
-                                                    className={ui.btnSmall}
-                                                >
-                                                    <Eye size={13} />
-                                                    View
-                                                </button>
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => openDetail(user)}
+                                                        className={ui.btnSmall}
+                                                    >
+                                                        <Eye size={13} />
+                                                        View
+                                                    </button>
+                                                    {user.role !== "admin" &&
+                                                        !user.disabled && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    setDeactivating(user)
+                                                                }
+                                                                className={ui.btnSmallDanger}
+                                                            >
+                                                                <UserX size={13} />
+                                                                Deactivate
+                                                            </button>
+                                                        )}
+                                                </div>
                                             </td>
                                         </tr>
                                     ))}
@@ -366,6 +419,21 @@ export default function AdminUsersPage() {
                     </div>
                 )}
             </Modal>
+
+            <ConfirmDialog
+                open={Boolean(deactivating)}
+                onCancel={() => !actionLoading && setDeactivating(null)}
+                onConfirm={handleDeactivate}
+                title="Deactivate this account?"
+                message={
+                    deactivating?.role === "vendor"
+                        ? `Deactivating "${deactivating.name || deactivating.email}" will end their active sessions and hide their pizza listings while keeping historical orders intact.`
+                        : `Deactivating "${deactivating?.name || deactivating?.email}" will end their active sessions while preserving historical order records.`
+                }
+                confirmLabel="Deactivate Account"
+                tone="danger"
+                loading={actionLoading}
+            />
         </>
     );
 }

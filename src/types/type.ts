@@ -7,6 +7,7 @@ export interface AppUser {
     image: string | null;
     role: UserRole;
     premium: boolean;
+    disabled?: boolean;
     location?: string;
     emailVerified?: boolean;
     createdAt?: string | null;
@@ -206,6 +207,7 @@ export interface AdminUser {
     image: string | null;
     role: string;
     premium: boolean;
+    disabled?: boolean;
     location?: string;
     emailVerified: boolean;
     createdAt: string | null;

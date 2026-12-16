@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
     CheckCircle2,
     PackageCheck,
@@ -49,18 +50,64 @@ function OrderThumb({ order }: { order: Order }) {
     );
 }
 
+function validateAmountRange(minStr: string, maxStr: string) {
+    const trimmedMin = minStr.trim();
+    const trimmedMax = maxStr.trim();
+    const hasMin = trimmedMin !== "";
+    const hasMax = trimmedMax !== "";
+    const parsedMin = hasMin ? Number(trimmedMin) : null;
+    const parsedMax = hasMax ? Number(trimmedMax) : null;
+
+    if (hasMin && (!Number.isFinite(parsedMin) || parsedMin! < 0)) {
+        return { error: "Minimum amount must be 0 or greater." };
+    }
+
+    if (hasMax && (!Number.isFinite(parsedMax) || parsedMax! < 0)) {
+        return { error: "Maximum amount must be 0 or greater." };
+    }
+
+    if (hasMin && hasMax && parsedMin! > parsedMax!) {
+        return {
+            error: "Minimum order amount cannot be greater than maximum order amount.",
+        };
+    }
+
+    return {
+        error: "",
+        minAmount: hasMin ? trimmedMin : undefined,
+        maxAmount: hasMax ? trimmedMax : undefined,
+    };
+}
+
 function CustomerOrders() {
     const [orders, setOrders] = useState<Order[]>([]);
+    const [minAmount, setMinAmount] = useState("");
+    const [maxAmount, setMaxAmount] = useState("");
+    const [rangeError, setRangeError] = useState("");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [cancelling, setCancelling] = useState<Order | null>(null);
     const [actionLoading, setActionLoading] = useState(false);
 
     const loadOrders = useCallback(async () => {
+        const range = validateAmountRange(minAmount, maxAmount);
+        if (range.error) {
+            setRangeError(range.error);
+            setLoading(false);
+            return;
+        }
+
+        setRangeError("");
         setLoading(true);
         setError("");
         try {
-            const data = await api.get<{ orders: Order[] }>("/api/orders/my");
+            const query = buildQuery({
+                minAmount: range.minAmount,
+                maxAmount: range.maxAmount,
+            });
+            const data = await api.get<{ orders: Order[] }>(
+                `/api/orders/my${query}`
+            );
             setOrders(data.orders || []);
         } catch (err) {
             setError(
@@ -69,7 +116,7 @@ function CustomerOrders() {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [minAmount, maxAmount]);
 
     useEffect(() => {
         loadOrders();
@@ -95,24 +142,95 @@ function CustomerOrders() {
     if (loading) return <ListSkeleton rows={5} />;
     if (error) return <ErrorState message={error} onRetry={loadOrders} />;
 
-    if (!orders.length) {
-        return (
-            <EmptyState
-                title="No orders yet"
-                description="Browse our approved pizzas and place your first order with demo payment."
-                icon={<ShoppingBag size={20} />}
-                action={
-                    <Link href="/browse" className={ui.btnPrimary}>
-                        Browse Pizzas
-                    </Link>
-                }
-            />
-        );
-    }
+    const hasRangeFilter = Boolean(minAmount.trim() || maxAmount.trim());
 
     return (
         <>
-            <div className="space-y-3">
+            <div className="mb-4 flex flex-wrap items-end gap-3">
+                <div>
+                    <label htmlFor="customer-min-amount" className={ui.label}>
+                        Order Range Min
+                    </label>
+                    <input
+                        id="customer-min-amount"
+                        type="number"
+                        min="0"
+                        step="1"
+                        inputMode="decimal"
+                        value={minAmount}
+                        onChange={(e) => setMinAmount(e.target.value)}
+                        placeholder="Min (e.g. 500)"
+                        className={`${ui.input} w-40`}
+                    />
+                </div>
+                <div>
+                    <label htmlFor="customer-max-amount" className={ui.label}>
+                        Order Range Max
+                    </label>
+                    <input
+                        id="customer-max-amount"
+                        type="number"
+                        min="0"
+                        step="1"
+                        inputMode="decimal"
+                        value={maxAmount}
+                        onChange={(e) => setMaxAmount(e.target.value)}
+                        placeholder="Max (e.g. 1500)"
+                        className={`${ui.input} w-40`}
+                    />
+                </div>
+                {hasRangeFilter && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setMinAmount("");
+                            setMaxAmount("");
+                            setRangeError("");
+                        }}
+                        className={ui.btnSecondary}
+                    >
+                        Clear Range
+                    </button>
+                )}
+            </div>
+
+            {rangeError && (
+                <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-xs font-semibold text-red-600 dark:text-red-300">
+                    {rangeError}
+                </div>
+            )}
+
+            {!orders.length ? (
+                <EmptyState
+                    title={hasRangeFilter ? "No orders in this range" : "No orders yet"}
+                    description={
+                        hasRangeFilter
+                            ? "Try adjusting or clearing your Min/Max order range."
+                            : "Browse our approved pizzas and place your first order with demo payment."
+                    }
+                    icon={<ShoppingBag size={20} />}
+                    action={
+                        hasRangeFilter ? (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setMinAmount("");
+                                    setMaxAmount("");
+                                    setRangeError("");
+                                }}
+                                className={ui.btnSecondary}
+                            >
+                                Clear Range
+                            </button>
+                        ) : (
+                            <Link href="/browse" className={ui.btnPrimary}>
+                                Browse Pizzas
+                            </Link>
+                        )
+                    }
+                />
+            ) : (
+                <div className="space-y-3">
                 {orders.map((order) => (
                     <div
                         key={order.id}
@@ -165,6 +283,7 @@ function CustomerOrders() {
                     </div>
                 ))}
             </div>
+            )}
 
             <ConfirmDialog
                 open={Boolean(cancelling)}
@@ -197,6 +316,9 @@ function VendorOrders() {
         unlimited: boolean;
     } | null>(null);
     const [status, setStatus] = useState("");
+    const [minAmount, setMinAmount] = useState("");
+    const [maxAmount, setMaxAmount] = useState("");
+    const [rangeError, setRangeError] = useState("");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [pendingAction, setPendingAction] = useState<{
@@ -206,10 +328,22 @@ function VendorOrders() {
     const [actionLoading, setActionLoading] = useState(false);
 
     const loadOrders = useCallback(async (signal?: AbortSignal) => {
+        const range = validateAmountRange(minAmount, maxAmount);
+        if (range.error) {
+            setRangeError(range.error);
+            setLoading(false);
+            return;
+        }
+
+        setRangeError("");
         setLoading(true);
         setError("");
         try {
-            const query = buildQuery({ status });
+            const query = buildQuery({
+                status,
+                minAmount: range.minAmount,
+                maxAmount: range.maxAmount,
+            });
             const data = await api.get<{
                 orders: Order[];
                 freeOrderLimit?: {
@@ -234,7 +368,7 @@ function VendorOrders() {
         } finally {
             setLoading(false);
         }
-    }, [status]);
+    }, [status, minAmount, maxAmount]);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -252,6 +386,7 @@ function VendorOrders() {
             );
             toast.success(data.message || "Order updated.");
             setPendingAction(null);
+            window.dispatchEvent(new Event("pizzahub:orders-updated"));
             await loadOrders();
         } catch (err) {
             toast.error(
@@ -335,11 +470,63 @@ function VendorOrders() {
                         ))}
                     </select>
                 </div>
+                <div>
+                    <label htmlFor="vendor-min-amount" className={ui.label}>
+                        Order Range Min
+                    </label>
+                    <input
+                        id="vendor-min-amount"
+                        type="number"
+                        min="0"
+                        step="1"
+                        inputMode="decimal"
+                        value={minAmount}
+                        onChange={(e) => setMinAmount(e.target.value)}
+                        placeholder="Min (e.g. 500)"
+                        className={`${ui.input} w-36`}
+                    />
+                </div>
+                <div>
+                    <label htmlFor="vendor-max-amount" className={ui.label}>
+                        Order Range Max
+                    </label>
+                    <input
+                        id="vendor-max-amount"
+                        type="number"
+                        min="0"
+                        step="1"
+                        inputMode="decimal"
+                        value={maxAmount}
+                        onChange={(e) => setMaxAmount(e.target.value)}
+                        placeholder="Max (e.g. 1500)"
+                        className={`${ui.input} w-36`}
+                    />
+                </div>
+                {(status || minAmount || maxAmount) && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setStatus("");
+                            setMinAmount("");
+                            setMaxAmount("");
+                            setRangeError("");
+                        }}
+                        className={ui.btnSecondary}
+                    >
+                        Clear
+                    </button>
+                )}
                 <button type="button" onClick={() => loadOrders()} className={ui.btnSecondary}>
                     <RefreshCw size={15} />
                     Refresh
                 </button>
             </div>
+
+            {rangeError && (
+                <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-xs font-semibold text-red-600 dark:text-red-300">
+                    {rangeError}
+                </div>
+            )}
 
             {!orders.length ? (
                 <EmptyState
@@ -484,12 +671,22 @@ function VendorOrders() {
 }
 
 function AdminOrders() {
+    const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const initialStatus = (searchParams.get("status") || "").toLowerCase();
     const [orders, setOrders] = useState<Order[]>([]);
     const [searchInput, setSearchInput] = useState("");
     const [search, setSearch] = useState("");
-    const [status, setStatus] = useState("");
+    const [status, setStatus] = useState(
+        (ORDER_STATUSES as readonly string[]).includes(initialStatus)
+            ? initialStatus
+            : ""
+    );
+    const [sort, setSort] = useState("newest");
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
+    const [pendingCount, setPendingCount] = useState(0);
     const [totalPages, setTotalPages] = useState(0);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -507,6 +704,30 @@ function AdminOrders() {
         return () => clearTimeout(timer);
     }, [searchInput]);
 
+    useEffect(() => {
+        const paramStatus = (searchParams.get("status") || "").toLowerCase();
+        const nextStatus = (ORDER_STATUSES as readonly string[]).includes(
+            paramStatus
+        )
+            ? paramStatus
+            : "";
+        setStatus(nextStatus);
+        setPage(1);
+    }, [searchParams]);
+
+    const handleAdminStatusChange = (nextStatus: string) => {
+        setStatus(nextStatus);
+        setPage(1);
+        const params = new URLSearchParams(searchParams.toString());
+        if (nextStatus) {
+            params.set("status", nextStatus);
+        } else {
+            params.delete("status");
+        }
+        const query = params.toString();
+        router.replace(query ? `${pathname}?${query}` : pathname);
+    };
+
     const loadOrders = useCallback(
         async (signal?: AbortSignal) => {
             setLoading(true);
@@ -515,15 +736,18 @@ function AdminOrders() {
                 const query = buildQuery({
                     search,
                     status,
+                    sort,
                     page,
                     limit: 12,
                 });
                 const data = await api.get<{
                     orders: Order[];
+                    pendingCount?: number;
                     total: number;
                     totalPages: number;
                 }>(`/api/admin/orders${query}`, signal);
                 setOrders(data.orders || []);
+                setPendingCount(data.pendingCount || 0);
                 setTotal(data.total || 0);
                 setTotalPages(data.totalPages || 0);
             } catch (err) {
@@ -537,7 +761,7 @@ function AdminOrders() {
                 setLoading(false);
             }
         },
-        [search, status, page]
+        [search, status, sort, page]
     );
 
     useEffect(() => {
@@ -559,6 +783,7 @@ function AdminOrders() {
                     (type === "approve" ? "Order approved." : "Order rejected.")
             );
             setPendingAction(null);
+            window.dispatchEvent(new Event("pizzahub:orders-updated"));
             await loadOrders();
         } catch (err) {
             toast.error(
@@ -571,7 +796,7 @@ function AdminOrders() {
 
     return (
         <>
-            <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_auto]">
+            <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
                 <div className="relative">
                     <Search
                         size={16}
@@ -588,12 +813,9 @@ function AdminOrders() {
                 </div>
                 <select
                     value={status}
-                    onChange={(e) => {
-                        setStatus(e.target.value);
-                        setPage(1);
-                    }}
+                    onChange={(e) => handleAdminStatusChange(e.target.value)}
                     aria-label="Filter orders by status"
-                    className={`${ui.input} sm:min-w-[180px]`}
+                    className={`${ui.input} sm:min-w-[160px]`}
                 >
                     <option value="">All statuses</option>
                     {ORDER_STATUSES.map((value) => (
@@ -601,6 +823,20 @@ function AdminOrders() {
                             {ORDER_STATUS_LABELS[value] || value}
                         </option>
                     ))}
+                </select>
+                <select
+                    value={sort}
+                    onChange={(e) => {
+                        setSort(e.target.value);
+                        setPage(1);
+                    }}
+                    aria-label="Sort orders"
+                    className={`${ui.input} sm:min-w-[160px]`}
+                >
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                    <option value="amount_desc">Amount: high to low</option>
+                    <option value="amount_asc">Amount: low to high</option>
                 </select>
             </div>
 
@@ -610,17 +846,41 @@ function AdminOrders() {
                 <ErrorState message={error} onRetry={() => loadOrders()} />
             ) : !orders.length ? (
                 <EmptyState
-                    title="No orders found"
-                    description="Try adjusting the search or status filter."
+                    title={
+                        status === "pending"
+                            ? "No pending orders"
+                            : "No orders found"
+                    }
+                    description={
+                        status === "pending"
+                            ? "There are currently no orders with pending status. New orders will appear here automatically."
+                            : "Try adjusting the search or status filter."
+                    }
                     icon={<ShoppingBag size={20} />}
+                    action={
+                        status === "pending" ? (
+                            <button
+                                type="button"
+                                onClick={() => handleAdminStatusChange("")}
+                                className={ui.btnSecondary}
+                            >
+                                View All Orders
+                            </button>
+                        ) : undefined
+                    }
                 />
             ) : (
                 <>
-                    <p className="mb-3 text-xs text-muted">
-                        Showing <span className="font-semibold text-foreground">{orders.length}</span>{" "}
-                        of <span className="font-semibold text-foreground">{total}</span>{" "}
-                        orders
-                    </p>
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+                        <p>
+                            Showing <span className="font-semibold text-foreground">{orders.length}</span>{" "}
+                            of <span className="font-semibold text-foreground">{total}</span>{" "}
+                            orders
+                        </p>
+                        <span className="rounded-full border border-amber-500/30 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300">
+                            Pending Orders: {pendingCount}
+                        </span>
+                    </div>
                     <div className={ui.card}>
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[900px] border-collapse">
@@ -645,6 +905,9 @@ function AdminOrders() {
                                                 <p className="text-xs text-muted">
                                                     Qty {order.quantity} ×{" "}
                                                     {formatBDT(order.price)}
+                                                </p>
+                                                <p className="font-mono text-[11px] text-muted">
+                                                    ID: {order.id}
                                                 </p>
                                             </td>
                                             <td className={ui.td}>
@@ -749,5 +1012,9 @@ export default function DashboardOrdersPage() {
 
     if (user.role === "customer") return <CustomerOrders />;
     if (user.role === "vendor") return <VendorOrders />;
-    return <AdminOrders />;
+    return (
+        <Suspense fallback={<ListSkeleton rows={6} />}>
+            <AdminOrders />
+        </Suspense>
+    );
 }

@@ -35,6 +35,7 @@ function ProductDetailContent() {
     const [ordering, setOrdering] = useState(false);
     const [selectedRating, setSelectedRating] = useState(5);
     const [myRating, setMyRating] = useState<number | null>(null);
+    const [canRate, setCanRate] = useState(false);
     const [submittingRating, setSubmittingRating] = useState(false);
 
     const loadProduct = useCallback(async () => {
@@ -47,8 +48,10 @@ function ProductDetailContent() {
             const data = await api.get<{
                 product: ProductDetail;
                 myRating?: number | null;
+                canRate?: boolean;
             }>(`/api/products/${productId}`);
             setProduct(data.product);
+            setCanRate(data.canRate === true);
             if (typeof data.myRating === "number") {
                 setMyRating(data.myRating);
                 setSelectedRating(data.myRating);
@@ -101,6 +104,7 @@ function ProductDetailContent() {
                 quantity,
             });
 
+            window.dispatchEvent(new Event("pizzahub:orders-updated"));
             toast.success(
                 "Order placed with demo payment. Track it in My Orders."
             );
@@ -389,50 +393,58 @@ function ProductDetailContent() {
 
                     {user?.role === "customer" && (
                         <div className="mt-6 rounded-2xl border border-border bg-card p-4 shadow-sm">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                <p className="text-sm font-bold text-heading">
-                                    {myRating ? "Update your rating" : "Rate this pizza"}
-                                </p>
-                                {myRating && (
-                                    <span className="text-xs text-muted">
-                                        Your rating: {myRating}/5
-                                    </span>
-                                )}
-                            </div>
-                            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                                <div className="flex items-center gap-1.5">
-                                    {[1, 2, 3, 4, 5].map((star) => (
+                            {canRate ? (
+                                <>
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <p className="text-sm font-bold text-heading">
+                                            {myRating ? "Update your rating" : "Rate this pizza"}
+                                        </p>
+                                        {myRating && (
+                                            <span className="text-xs text-muted">
+                                                Your rating: {myRating}/5
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                                        <div className="flex items-center gap-1.5">
+                                            {[1, 2, 3, 4, 5].map((star) => (
+                                                <button
+                                                    key={star}
+                                                    type="button"
+                                                    onClick={() => setSelectedRating(star)}
+                                                    aria-label={`Rate ${star} out of 5`}
+                                                    className="rounded-lg p-1 transition hover:bg-secondary"
+                                                >
+                                                    <Star
+                                                        size={22}
+                                                        className={
+                                                            star <= selectedRating
+                                                                ? "fill-amber-400 text-amber-500"
+                                                                : "text-muted"
+                                                        }
+                                                    />
+                                                </button>
+                                            ))}
+                                        </div>
                                         <button
-                                            key={star}
                                             type="button"
-                                            onClick={() => setSelectedRating(star)}
-                                            aria-label={`Rate ${star} out of 5`}
-                                            className="rounded-lg p-1 transition hover:bg-secondary"
+                                            onClick={handleSubmitRating}
+                                            disabled={submittingRating}
+                                            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                                         >
-                                            <Star
-                                                size={22}
-                                                className={
-                                                    star <= selectedRating
-                                                        ? "fill-amber-400 text-amber-500"
-                                                        : "text-muted"
-                                                }
-                                            />
+                                            {submittingRating
+                                                ? "Saving..."
+                                                : myRating
+                                                  ? "Update Rating"
+                                                  : "Submit Rating"}
                                         </button>
-                                    ))}
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={handleSubmitRating}
-                                    disabled={submittingRating}
-                                    className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-                                >
-                                    {submittingRating
-                                        ? "Saving..."
-                                        : myRating
-                                          ? "Update Rating"
-                                          : "Submit Rating"}
-                                </button>
-                            </div>
+                                    </div>
+                                </>
+                            ) : (
+                                <p className="text-xs leading-5 text-muted">
+                                    You can rate this pizza after your order is delivered and completed.
+                                </p>
+                            )}
                         </div>
                     )}
                 </div>

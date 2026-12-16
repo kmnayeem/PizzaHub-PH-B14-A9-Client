@@ -297,14 +297,14 @@ export default function DashboardProfilePage() {
                     <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
                         <dt className="text-muted">Account Type</dt>
                         <dd>
-                            {user.role === "vendor" ? (
+                            {user.role === "vendor" || user.premium ? (
                                 <StatusBadge
                                     value={user.premium ? "true" : "false"}
                                     kind="premium"
                                 />
                             ) : (
                                 <span className="text-xs font-semibold text-muted">
-                                    Not applicable
+                                    Standard
                                 </span>
                             )}
                         </dd>
@@ -321,7 +321,7 @@ export default function DashboardProfilePage() {
                             {formatDate(user.createdAt)}
                         </dd>
                     </div>
-                    {user.role === "vendor" && user.premium && (
+                    {user.premium && user.premiumActivatedAt && (
                         <div className="flex items-center justify-between gap-3">
                             <dt className="text-muted">Premium activated</dt>
                             <dd className="font-semibold text-foreground">
