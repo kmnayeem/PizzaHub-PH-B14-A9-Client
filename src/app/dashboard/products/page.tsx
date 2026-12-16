@@ -33,23 +33,7 @@ import {
     PRODUCT_STATUS_LABELS,
 } from "@/lib/constants";
 import { ui } from "@/lib/ui";
-
-type Product = {
-    id: string;
-    name: string;
-    description: string;
-    price: number;
-    category: string;
-    image: string;
-    status: string;
-    rejectionReason?: string | null;
-    vendorId: string;
-    vendorName?: string;
-    vendorEmail?: string;
-    vendor?: { id: string; name: string; email: string; image?: string | null };
-    createdAt: string | null;
-    updatedAt: string | null;
-};
+import type { Product } from "@/types/type";
 
 function VendorProducts() {
     const { user } = useSessionUser();

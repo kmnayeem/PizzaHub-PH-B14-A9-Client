@@ -22,31 +22,17 @@ import {
 import { api, buildQuery } from "@/lib/api";
 import { formatBDT, formatDateTime } from "@/lib/constants";
 import { ui } from "@/lib/ui";
-
-type PendingProduct = {
-    id: string;
-    name: string;
-    description: string;
-    price: number;
-    category: string;
-    image: string;
-    status: string;
-    vendorName?: string;
-    vendorEmail?: string;
-    vendor?: { name?: string; email?: string };
-    createdAt: string | null;
-    updatedAt: string | null;
-};
+import type { Product } from "@/types/type";
 
 export default function ApprovalsPage() {
-    const [products, setProducts] = useState<PendingProduct[]>([]);
+    const [products, setProducts] = useState<Product[]>([]);
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
     const [totalPages, setTotalPages] = useState(0);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [actionId, setActionId] = useState<string | null>(null);
-    const [rejecting, setRejecting] = useState<PendingProduct | null>(null);
+    const [rejecting, setRejecting] = useState<Product | null>(null);
     const [reason, setReason] = useState("");
 
     const loadPending = useCallback(
@@ -56,7 +42,7 @@ export default function ApprovalsPage() {
             try {
                 const query = buildQuery({ page, limit: 12 });
                 const data = await api.get<{
-                    products: PendingProduct[];
+                    products: Product[];
                     total: number;
                     totalPages: number;
                 }>(`/api/admin/products/pending${query}`, signal);
@@ -83,7 +69,7 @@ export default function ApprovalsPage() {
         return () => controller.abort();
     }, [loadPending]);
 
-    const approve = async (product: PendingProduct) => {
+    const approve = async (product: Product) => {
         setActionId(product.id);
         try {
             await api.patch(`/api/admin/products/${product.id}/approve`);

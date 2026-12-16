@@ -13,28 +13,7 @@ import {
 import { api, buildQuery } from "@/lib/api";
 import { formatBDT, formatDate } from "@/lib/constants";
 import { ui } from "@/lib/ui";
-
-type Vendor = {
-    id: string;
-    name: string;
-    email: string;
-    image: string | null;
-    role: string;
-    premium: boolean;
-    emailVerified: boolean;
-    createdAt: string | null;
-    premiumActivatedAt?: string | null;
-    stats: {
-        totalProducts: number;
-        approvedProducts: number;
-        pendingProducts: number;
-        rejectedProducts: number;
-        totalOrders: number;
-        pendingOrders: number;
-        completedOrders: number;
-        revenue: number;
-    };
-};
+import type { Vendor } from "@/types/type";
 
 export default function AdminVendorsPage() {
     const [vendors, setVendors] = useState<Vendor[]>([]);

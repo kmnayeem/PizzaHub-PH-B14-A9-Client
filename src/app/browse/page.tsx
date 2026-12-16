@@ -18,15 +18,7 @@ import {
 } from "@/components/ui/States";
 import { api, buildQuery } from "@/lib/api";
 import { PRODUCT_CATEGORIES } from "@/lib/constants";
-
-type ProductsResponse = {
-    success: true;
-    products: ProductCardData[];
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-};
+import type { ProductsResponse } from "@/types/type";
 
 const sortOptions = [
     { value: "newest", label: "Newest first" },

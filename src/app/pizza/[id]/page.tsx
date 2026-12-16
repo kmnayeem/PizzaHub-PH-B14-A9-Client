@@ -18,22 +18,7 @@ import { useSessionUser } from "@/components/SessionProvider";
 import { ErrorState, SkeletonBlock, Spinner } from "@/components/ui/States";
 import { api } from "@/lib/api";
 import { formatBDT } from "@/lib/constants";
-
-type ProductDetail = {
-    id: string;
-    name: string;
-    description: string;
-    price: number;
-    category: string;
-    image: string;
-    vendorId: string;
-    vendorName: string;
-    vendor?: {
-        id: string;
-        name: string;
-        image?: string | null;
-    };
-};
+import type { ProductDetail } from "@/types/type";
 
 function ProductDetailContent() {
     const params = useParams();

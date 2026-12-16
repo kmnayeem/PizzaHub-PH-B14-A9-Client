@@ -11,17 +11,7 @@ import { ErrorState, SkeletonBlock } from "@/components/ui/States";
 import { api } from "@/lib/api";
 import { PRODUCT_CATEGORIES } from "@/lib/constants";
 import { ui } from "@/lib/ui";
-
-type EditableProduct = {
-    id: string;
-    name: string;
-    description: string;
-    price: number;
-    category: string;
-    image: string;
-    status: string;
-    rejectionReason?: string | null;
-};
+import type { Product } from "@/types/type";
 
 function EditProductContent() {
     const params = useParams();
@@ -29,7 +19,7 @@ function EditProductContent() {
     const { user } = useSessionUser();
     const productId = String(params?.id || "");
 
-    const [product, setProduct] = useState<EditableProduct | null>(null);
+    const [product, setProduct] = useState<Product | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
@@ -39,7 +29,7 @@ function EditProductContent() {
         setLoading(true);
         setError("");
         try {
-            const data = await api.get<{ product: EditableProduct }>(
+            const data = await api.get<{ product: Product }>(
                 `/api/products/${productId}`
             );
             setProduct(data.product);

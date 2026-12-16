@@ -19,19 +19,7 @@ import { ErrorState, SkeletonBlock, Spinner } from "@/components/ui/States";
 import { api } from "@/lib/api";
 import { formatDateTime, formatUSD } from "@/lib/constants";
 import { ui } from "@/lib/ui";
-import type { Payment } from "@/types/type";
-
-type PremiumInfo = {
-    priceId: string;
-    unitAmount: number;
-    amount: number;
-    currency: string;
-    currencyLabel: string;
-    mode: string;
-    isOneTime: boolean;
-    active: boolean;
-    productName: string;
-};
+import type { Payment, PremiumInfo } from "@/types/type";
 
 const benefits = [
     {

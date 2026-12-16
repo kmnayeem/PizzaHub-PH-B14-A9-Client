@@ -24,54 +24,12 @@ import { EmptyState, ErrorState, ListSkeleton } from "@/components/ui/States";
 import { api } from "@/lib/api";
 import { formatBDT, formatDateTime } from "@/lib/constants";
 import { ui } from "@/lib/ui";
-
-type Order = {
-    id: string;
-    customerName: string;
-    customerEmail: string;
-    productName: string;
-    productImage: string | null;
-    vendorName: string;
-    price: number;
-    quantity: number;
-    totalAmount: number;
-    status: string;
-    createdAt: string | null;
-};
-
-type CustomerStats = {
-    totalOrders: number;
-    pendingOrders: number;
-    acceptedOrders: number;
-    cancelledOrders: number;
-    completedOrders: number;
-};
-
-type VendorStats = CustomerStats & {
-    totalProducts: number;
-    approvedProducts: number;
-    pendingProducts: number;
-    rejectedProducts: number;
-};
-
-type AdminStats = {
-    totalUsers: number;
-    totalVendors: number;
-    totalCustomers: number;
-    totalPremiumVendors: number;
-    totalProducts: number;
-    pendingProducts: number;
-    approvedProducts: number;
-    rejectedProducts: number;
-    totalOrders: number;
-    pendingOrders: number;
-    acceptedOrders: number;
-    cancelledOrders: number;
-    completedOrders: number;
-    totalPayments: number;
-    verifiedPayments: number;
-    totalRevenueMinor: number;
-};
+import type {
+    AdminStats,
+    CustomerStats,
+    Order,
+    VendorStats,
+} from "@/types/type";
 
 function RecentOrders({
     orders,

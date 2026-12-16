@@ -15,25 +15,7 @@ import { ErrorState, SkeletonBlock } from "@/components/ui/States";
 import { api } from "@/lib/api";
 import { formatUSD } from "@/lib/constants";
 import { ui } from "@/lib/ui";
-
-type VerifyResult = {
-    verified: boolean;
-    premium: boolean;
-    premiumActivatedNow?: boolean;
-    alreadyVerified?: boolean;
-    alreadyPremiumBefore?: boolean;
-    payment?: {
-        id: string;
-        stripeSessionId: string;
-        stripePaymentIntentId: string | null;
-        amount: number;
-        currency: string;
-        paymentStatus: string;
-        verified: boolean;
-        verifiedAt: string | null;
-        premiumActivated: boolean;
-    } | null;
-};
+import type { VerifyResult } from "@/types/type";
 
 function PremiumSuccessContent() {
     const searchParams = useSearchParams();

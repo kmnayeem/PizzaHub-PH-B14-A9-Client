@@ -12,20 +12,7 @@ import {
 import { api, buildQuery } from "@/lib/api";
 import { formatBDT, formatDate } from "@/lib/constants";
 import { ui } from "@/lib/ui";
-
-type Customer = {
-    id: string;
-    name: string;
-    email: string;
-    image: string | null;
-    emailVerified: boolean;
-    createdAt: string | null;
-    stats: {
-        totalOrders: number;
-        completedOrders: number;
-        totalSpent: number;
-    };
-};
+import type { Customer } from "@/types/type";
 
 export default function AdminCustomersPage() {
     const [customers, setCustomers] = useState<Customer[]>([]);

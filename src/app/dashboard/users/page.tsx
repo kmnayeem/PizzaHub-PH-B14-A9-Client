@@ -14,27 +14,7 @@ import {
 import { api, buildQuery } from "@/lib/api";
 import { formatDate } from "@/lib/constants";
 import { ui } from "@/lib/ui";
-
-type AdminUser = {
-    id: string;
-    name: string;
-    email: string;
-    image: string | null;
-    role: string;
-    premium: boolean;
-    emailVerified: boolean;
-    createdAt: string | null;
-    premiumActivatedAt?: string | null;
-};
-
-type UserDetail = AdminUser & {
-    stats?: {
-        ordersPlaced: number;
-        productsCreated: number;
-        paymentsMade: number;
-        ordersReceived: number;
-    };
-};
+import type { AdminUser, UserDetail } from "@/types/type";
 
 function UserAvatar({ user }: { user: AdminUser }) {
     return user.image ? (

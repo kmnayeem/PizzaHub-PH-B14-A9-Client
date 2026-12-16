@@ -9,14 +9,9 @@ import { Spinner } from "@/components/ui/States";
 import { uploadImage } from "@/lib/api";
 import { PRODUCT_CATEGORIES } from "@/lib/constants";
 import { ui } from "@/lib/ui";
+import type { ProductFormValues } from "@/types/type";
 
-export type ProductFormValues = {
-    name: string;
-    description: string;
-    price: string;
-    category: string;
-    image: string;
-};
+export type { ProductFormValues };
 
 const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
