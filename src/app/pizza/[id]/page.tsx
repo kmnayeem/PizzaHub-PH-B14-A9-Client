@@ -69,10 +69,15 @@ function ProductDetailContent() {
             return;
         }
 
-        if (user.role === "vendor") {
-            toast.error("Vendor accounts cannot place customer pizza orders.", {
-                id: "vendor-order-blocked",
-            });
+        if (user.role === "vendor" || user.role === "admin") {
+            toast.error(
+                user.role === "admin"
+                    ? "Admin accounts cannot place pizza orders."
+                    : "Vendor accounts cannot place customer pizza orders.",
+                {
+                    id: "order-role-blocked",
+                }
+            );
             return;
         }
 
@@ -267,13 +272,22 @@ function ProductDetailContent() {
                         <button
                             type="button"
                             onClick={handleOrder}
-                            disabled={ordering || user?.role === "vendor"}
+                            disabled={
+                                ordering ||
+                                user?.role === "vendor" ||
+                                user?.role === "admin"
+                            }
                             className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-bold text-primary-foreground shadow-md transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none"
                         >
                             {ordering ? (
                                 <>
                                     <Spinner size={16} />
                                     Placing order...
+                                </>
+                            ) : user?.role === "admin" ? (
+                                <>
+                                    <ShoppingBag size={17} />
+                                    Admins Cannot Order
                                 </>
                             ) : user?.role === "vendor" ? (
                                 <>

@@ -493,6 +493,11 @@ function AdminOrders() {
     const [totalPages, setTotalPages] = useState(0);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [pendingAction, setPendingAction] = useState<{
+        order: Order;
+        type: "approve" | "reject";
+    } | null>(null);
+    const [actionLoading, setActionLoading] = useState(false);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -540,6 +545,29 @@ function AdminOrders() {
         loadOrders(controller.signal);
         return () => controller.abort();
     }, [loadOrders]);
+
+    const runAdminAction = async () => {
+        if (!pendingAction || actionLoading) return;
+        setActionLoading(true);
+        try {
+            const { order, type } = pendingAction;
+            const data = await api.patch<{ order: Order; message: string }>(
+                `/api/admin/orders/${order.id}/${type}`
+            );
+            toast.success(
+                data.message ||
+                    (type === "approve" ? "Order approved." : "Order rejected.")
+            );
+            setPendingAction(null);
+            await loadOrders();
+        } catch (err) {
+            toast.error(
+                err instanceof Error ? err.message : "Unable to update order."
+            );
+        } finally {
+            setActionLoading(false);
+        }
+    };
 
     return (
         <>
@@ -604,6 +632,7 @@ function AdminOrders() {
                                         <th className={ui.th}>Amount</th>
                                         <th className={ui.th}>Status</th>
                                         <th className={ui.th}>Placed</th>
+                                        <th className={ui.th}>Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border">
@@ -641,6 +670,40 @@ function AdminOrders() {
                                             <td className={`${ui.td} text-xs text-muted`}>
                                                 {formatDateTime(order.createdAt)}
                                             </td>
+                                            <td className={ui.td}>
+                                                {order.status === "pending" ? (
+                                                    <div className="flex flex-wrap gap-1.5">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setPendingAction({
+                                                                    order,
+                                                                    type: "approve",
+                                                                })
+                                                            }
+                                                            className={ui.btnSmallPrimary}
+                                                        >
+                                                            Approve
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setPendingAction({
+                                                                    order,
+                                                                    type: "reject",
+                                                                })
+                                                            }
+                                                            className={ui.btnSmallDanger}
+                                                        >
+                                                            Reject
+                                                        </button>
+                                                    </div>
+                                                ) : (
+                                                    <span className="text-xs text-muted">
+                                                        Processed
+                                                    </span>
+                                                )}
+                                            </td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -654,6 +717,27 @@ function AdminOrders() {
                     />
                 </>
             )}
+
+            <ConfirmDialog
+                open={Boolean(pendingAction)}
+                onCancel={() => !actionLoading && setPendingAction(null)}
+                onConfirm={runAdminAction}
+                title={
+                    pendingAction?.type === "approve"
+                        ? "Approve this order?"
+                        : "Reject this order?"
+                }
+                message={
+                    pendingAction?.type === "approve"
+                        ? "This will mark the pending order as accepted."
+                        : "This will reject and cancel the pending order."
+                }
+                confirmLabel={
+                    pendingAction?.type === "approve" ? "Approve Order" : "Reject Order"
+                }
+                tone={pendingAction?.type === "reject" ? "danger" : "primary"}
+                loading={actionLoading}
+            />
         </>
     );
 }

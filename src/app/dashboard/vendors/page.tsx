@@ -158,6 +158,18 @@ export default function AdminVendorsPage() {
                                                     value={vendor.premium ? "true" : "false"}
                                                     kind="premium"
                                                 />
+                                                <span
+                                                    className={
+                                                        vendor.stats.pendingOrders > 0
+                                                            ? "inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300"
+                                                            : "inline-flex items-center rounded-full border border-border bg-secondary px-2.5 py-0.5 text-[11px] font-semibold text-muted"
+                                                    }
+                                                >
+                                                    {vendor.stats.pendingOrders}{" "}
+                                                    {vendor.stats.pendingOrders === 1
+                                                        ? "pending order"
+                                                        : "pending orders"}
+                                                </span>
                                             </div>
                                             <p className="text-xs text-muted">
                                                 {vendor.email}
