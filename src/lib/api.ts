@@ -1,3 +1,5 @@
+import { getTokenFromClient } from "./getTokenFromClient";
+
 export const API_URL = (
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
 ).replace(/\/$/, "");
@@ -31,6 +33,17 @@ export async function apiFetch<T = any>(
         typeof FormData !== "undefined" && body instanceof FormData;
 
     const finalHeaders: Record<string, string> = { ...headers };
+
+    if (
+        typeof window !== "undefined" &&
+        !finalHeaders["Authorization"] &&
+        !finalHeaders["authorization"]
+    ) {
+        const token = await getTokenFromClient();
+        if (token) {
+            finalHeaders["Authorization"] = `Bearer ${token}`;
+        }
+    }
 
     if (body !== undefined && !isFormData && !finalHeaders["Content-Type"]) {
         finalHeaders["Content-Type"] = "application/json";
