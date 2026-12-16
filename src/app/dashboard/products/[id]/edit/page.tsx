@@ -75,6 +75,7 @@ function EditProductContent() {
         price: number;
         category: string;
         image: string;
+        location?: string;
     }) => {
         if (submitting) return;
         setSubmitting(true);
@@ -142,6 +143,7 @@ function EditProductContent() {
                         ? product.category
                         : PRODUCT_CATEGORIES[0],
                     image: product.image,
+                    location: product.location || "",
                 }}
                 submitLabel="Save and Resubmit"
                 submitting={submitting}

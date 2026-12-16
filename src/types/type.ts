@@ -7,6 +7,7 @@ export interface AppUser {
     image: string | null;
     role: UserRole;
     premium: boolean;
+    location?: string;
     emailVerified?: boolean;
     createdAt?: string | null;
     premiumActivatedAt?: string | null;
@@ -19,10 +20,14 @@ export interface ProductCardData {
     price: number;
     category: string;
     image: string;
+    averageRating?: number;
+    ratingCount?: number;
+    location?: string;
     vendorName?: string;
     vendor?: {
         name?: string;
         image?: string | null;
+        location?: string;
     };
 }
 
@@ -35,6 +40,7 @@ export interface Product {
     image: string;
     status: string;
     rejectionReason?: string | null;
+    location?: string;
     vendorId?: string;
     vendorName?: string;
     vendorEmail?: string;
@@ -55,12 +61,16 @@ export interface ProductDetail {
     price: number;
     category: string;
     image: string;
+    averageRating?: number;
+    ratingCount?: number;
+    location?: string;
     vendorId: string;
     vendorName: string;
     vendor?: {
         id: string;
         name: string;
         image?: string | null;
+        location?: string;
     };
 }
 
@@ -70,6 +80,7 @@ export interface ProductFormValues {
     price: string;
     category: string;
     image: string;
+    location?: string;
 }
 
 export interface ProductsResponse {
@@ -195,6 +206,7 @@ export interface AdminUser {
     image: string | null;
     role: string;
     premium: boolean;
+    location?: string;
     emailVerified: boolean;
     createdAt: string | null;
     premiumActivatedAt?: string | null;

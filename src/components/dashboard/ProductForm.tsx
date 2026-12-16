@@ -30,6 +30,7 @@ export default function ProductForm({
         price: number;
         category: string;
         image: string;
+        location?: string;
     }) => Promise<void> | void;
 }) {
     const inputRef = useRef<HTMLInputElement>(null);
@@ -41,6 +42,7 @@ export default function ProductForm({
     const [category, setCategory] = useState(
         initialValues?.category || PRODUCT_CATEGORIES[0]
     );
+    const [location, setLocation] = useState(initialValues?.location || "");
     const [image, setImage] = useState(initialValues?.image || "");
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [uploading, setUploading] = useState(false);
@@ -136,12 +138,20 @@ export default function ProductForm({
             return;
         }
 
+        const trimmedLocation = location.trim();
+
+        if (trimmedLocation.length < 2 || trimmedLocation.length > 120) {
+            toast.error("Selling location must be between 2 and 120 characters.");
+            return;
+        }
+
         await onSubmit({
             name: trimmedName,
             description: trimmedDescription,
             price: numericPrice,
             category,
             image,
+            location: trimmedLocation,
         });
     };
 
@@ -200,6 +210,26 @@ export default function ProductForm({
                         required
                         className={ui.input}
                     />
+                </div>
+
+                <div className="sm:col-span-2">
+                    <label htmlFor="product-location" className={ui.label}>
+                        Where are you selling from?
+                    </label>
+                    <input
+                        id="product-location"
+                        type="text"
+                        value={location}
+                        onChange={(e) => setLocation(e.target.value)}
+                        placeholder="Enter your selling location (e.g., Mirpur 10, Dhaka)"
+                        minLength={2}
+                        maxLength={120}
+                        required
+                        className={ui.input}
+                    />
+                    <p className="mt-1 text-[11px] text-muted">
+                        City, area, neighborhood, or shop location for this pizza listing.
+                    </p>
                 </div>
 
                 <div className="sm:col-span-2">

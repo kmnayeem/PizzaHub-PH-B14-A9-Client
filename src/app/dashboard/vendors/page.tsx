@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import { Search, Store } from "lucide-react";
+import { MapPin, Search, Store } from "lucide-react";
 import Pagination from "@/components/ui/Pagination";
 import StatusBadge from "@/components/StatusBadge";
 import {
@@ -174,6 +174,12 @@ export default function AdminVendorsPage() {
                                             <p className="text-xs text-muted">
                                                 {vendor.email}
                                             </p>
+                                            {vendor.location && (
+                                                <p className="mt-0.5 flex items-center gap-1 text-xs text-muted">
+                                                    <MapPin size={12} className="shrink-0 text-primary" />
+                                                    <span>{vendor.location}</span>
+                                                </p>
+                                            )}
                                             <p className="mt-0.5 text-[11px] text-muted">
                                                 Joined {formatDate(vendor.createdAt)}
                                                 {vendor.premium &&

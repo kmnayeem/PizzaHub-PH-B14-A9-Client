@@ -46,6 +46,7 @@ function normalizeSessionUser(raw: any): AppUser | null {
         image: typeof raw.image === "string" && raw.image ? raw.image : null,
         role,
         premium: raw.premium === true,
+        location: typeof raw.location === "string" ? raw.location : "",
         emailVerified: raw.emailVerified === true,
         createdAt: raw.createdAt || null,
         premiumActivatedAt: raw.premiumActivatedAt || null,

@@ -62,6 +62,7 @@ export default function NewProductPage() {
         price: number;
         category: string;
         image: string;
+        location?: string;
     }) => {
         if (submitting) return;
         setSubmitting(true);
@@ -90,6 +91,7 @@ export default function NewProductPage() {
                 visible on the menu once an admin approves them.
             </div>
             <ProductForm
+                initialValues={{ location: user.location || "" }}
                 submitLabel="Submit for Approval"
                 submitting={submitting}
                 onSubmit={handleSubmit}

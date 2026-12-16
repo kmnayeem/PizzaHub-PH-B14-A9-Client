@@ -22,7 +22,7 @@ import StatusBadge from "@/components/StatusBadge";
 import { useSessionUser } from "@/components/SessionProvider";
 import { EmptyState, ErrorState, ListSkeleton } from "@/components/ui/States";
 import { api } from "@/lib/api";
-import { formatBDT, formatDateTime } from "@/lib/constants";
+import { formatBDT, formatDateTime, formatUSD } from "@/lib/constants";
 import { ui } from "@/lib/ui";
 import type {
     AdminStats,
@@ -392,7 +392,7 @@ export default function DashboardOverviewPage() {
                 />
                 <StatCard
                     label="Premium Revenue"
-                    value={formatBDT((s.totalRevenueMinor ?? 0) / 100)}
+                    value={formatUSD((s.totalRevenueMinor ?? 0) / 100)}
                     icon={<CreditCard size={19} />}
                     tone="accent"
                 />

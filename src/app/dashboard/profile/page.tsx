@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import toast from "react-hot-toast";
-import { ImagePlus, Loader2, Mail, Save, ShieldCheck, Trash2 } from "lucide-react";
+import { ImagePlus, Loader2, Mail, MapPin, Save, ShieldCheck, Trash2 } from "lucide-react";
 import StatusBadge from "@/components/StatusBadge";
 import { useSessionUser } from "@/components/SessionProvider";
 import { Spinner } from "@/components/ui/States";
@@ -18,6 +18,7 @@ export default function DashboardProfilePage() {
     const inputRef = useRef<HTMLInputElement>(null);
 
     const [name, setName] = useState("");
+    const [location, setLocation] = useState("");
     const [imageUrl, setImageUrl] = useState<string | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [uploading, setUploading] = useState(false);
@@ -27,6 +28,7 @@ export default function DashboardProfilePage() {
     useEffect(() => {
         if (!user) return;
         setName(user.name || "");
+        setLocation(user.location || "");
         setImageUrl(user.image);
         setPreviewUrl(null);
     }, [user]);
@@ -97,11 +99,18 @@ export default function DashboardProfilePage() {
             return;
         }
 
+        const trimmedLocation = location.trim();
+        if (trimmedLocation.length > 120) {
+            toast.error("Location must be 120 characters or less.");
+            return;
+        }
+
         setSaving(true);
         try {
             await api.patch("/api/users/me", {
                 name: trimmed,
                 image: imageUrl,
+                ...(user.role === "vendor" ? { location: trimmedLocation } : {}),
             });
             await refresh();
             toast.success("Profile updated successfully.");
@@ -233,6 +242,32 @@ export default function DashboardProfilePage() {
                             Email cannot be changed here.
                         </p>
                     </div>
+
+                    {user.role === "vendor" && (
+                        <div>
+                            <label htmlFor="profile-location" className={ui.label}>
+                                Selling Location
+                            </label>
+                            <div className="relative">
+                                <MapPin
+                                    size={16}
+                                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
+                                />
+                                <input
+                                    id="profile-location"
+                                    type="text"
+                                    value={location}
+                                    onChange={(e) => setLocation(e.target.value)}
+                                    maxLength={120}
+                                    placeholder="e.g. Dhanmondi, Dhaka"
+                                    className={`${ui.input} pl-10`}
+                                />
+                            </div>
+                            <p className="mt-1 text-[11px] text-muted">
+                                Area or kitchen address where you sell your pizzas.
+                            </p>
+                        </div>
+                    )}
                 </div>
 
                 <div className="mt-6 flex justify-end">

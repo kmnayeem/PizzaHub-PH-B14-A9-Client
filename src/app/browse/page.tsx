@@ -22,6 +22,7 @@ import type { ProductsResponse } from "@/types/type";
 
 const sortOptions = [
     { value: "newest", label: "Newest first" },
+    { value: "rating_desc", label: "Highest rated" },
     { value: "price_asc", label: "Price: low to high" },
     { value: "price_desc", label: "Price: high to low" },
     { value: "name_asc", label: "Name: A to Z" },

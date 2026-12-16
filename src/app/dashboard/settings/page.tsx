@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { ErrorState, SkeletonBlock } from "@/components/ui/States";
 import { api } from "@/lib/api";
-import { formatBDT } from "@/lib/constants";
+import { formatUSD } from "@/lib/constants";
 import { ui } from "@/lib/ui";
 
 type Settings = {
@@ -183,8 +183,7 @@ export default function AdminSettingsPage() {
                                 <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
                                     <dt className="text-muted">Amount</dt>
                                     <dd className="font-bold text-primary">
-                                        {formatBDT(settings.premium.amount)}{" "}
-                                        {settings.premium.currencyLabel}
+                                        {formatUSD(settings.premium.amount)} USD
                                     </dd>
                                 </div>
                                 <div className="flex items-center justify-between gap-3">

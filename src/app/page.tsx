@@ -61,7 +61,7 @@ export default function HomePage() {
                     "/api/products?limit=6&sort=newest"
                 ),
                 api.get<{ products: ProductCardData[] }>(
-                    "/api/products?limit=4&sort=price_desc"
+                    "/api/products?limit=4&sort=rating_desc"
                 ),
             ]);
 
