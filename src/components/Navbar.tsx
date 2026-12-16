@@ -34,21 +34,17 @@ export default function Navbar() {
                 {/* Logo */}
                 <Link
                     href="/"
-                    aria-label="PizzaHub home"
-                    className="flex shrink-0 items-center gap-2 transition-opacity hover:opacity-80"
+                    aria-label="Home"
+                    className="flex shrink-0 items-center transition-opacity hover:opacity-80"
                 >
                     <Image
                         src={logo}
-                        alt="PizzaHub logo"
-                        width={42}
-                        height={42}
+                        alt="Logo"
+                        width={160}
+                        height={160}
                         priority
-                        className="rounded-xl object-contain"
+                        className="h-24 w-24 object-contain sm:h-28 sm:w-28"
                     />
-
-                    <span className="text-lg font-extrabold tracking-tight text-primary sm:text-xl">
-                        PizzaHub
-                    </span>
                 </Link>
 
                 {/* Navigation Links and Theme Toggle */}

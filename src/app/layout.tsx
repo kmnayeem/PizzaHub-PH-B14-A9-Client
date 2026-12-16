@@ -5,6 +5,7 @@ import { Toaster } from "react-hot-toast";
 import Navbar from "@/components/Navbar";
 import { ThemeProvider } from "@/components/Theme";
 import "./globals.css";
+import Footer from "@/components/Footer";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
@@ -57,6 +58,7 @@ export default function RootLayout({
                             },
                         }}
                     />
+                    <Footer/>
                 </ThemeProvider>
             </body>
         </html>
