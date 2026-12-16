@@ -650,7 +650,7 @@
 
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -665,19 +665,17 @@ import {
     ArrowRight,
     Check,
     X,
+    Loader2,
 } from "lucide-react";
 
 import logo from "@/assets/PageLogo.png";
 import signBackground from "@/assets/for_login_signup_page.jpg";
 import { signIn, signUp } from "@/lib/auth-client";
-
-type UploadResponse = {
-    success?: boolean;
-    url?: string;
-    message?: string;
-};
+import { uploadImage } from "@/lib/api";
 
 type UserRole = "customer" | "vendor";
+
+const allowedImageTypes = ["image/jpeg", "image/png", "image/webp"];
 
 export default function SignUpPage() {
     const router = useRouter();
@@ -688,7 +686,68 @@ export default function SignUpPage() {
     const [isGoogleLoading, setIsGoogleLoading] = useState(false);
     const [password, setPassword] = useState("");
     const [selectedImage, setSelectedImage] = useState<File | null>(null);
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+    const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(
+        null
+    );
+    const [isImageUploading, setIsImageUploading] = useState(false);
+    const [imageError, setImageError] = useState("");
     const [role, setRole] = useState<UserRole>("customer");
+
+    useEffect(() => {
+        return () => {
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+        };
+    }, [previewUrl]);
+
+    const handleImageChange = async (
+        event: React.ChangeEvent<HTMLInputElement>
+    ) => {
+        const file = event.target.files?.[0] || null;
+        event.target.value = "";
+
+        if (!file) return;
+
+        if (!allowedImageTypes.includes(file.type)) {
+            toast.error("Only JPG, PNG and WEBP images are allowed.");
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            toast.error("Image size must be less than 5 MB.");
+            return;
+        }
+
+        setSelectedImage(file);
+        setPreviewUrl(URL.createObjectURL(file));
+        setUploadedImageUrl(null);
+        setImageError("");
+        setIsImageUploading(true);
+
+        try {
+            const result = await uploadImage(file);
+            setUploadedImageUrl(result.url);
+        } catch (err) {
+            const message =
+                err instanceof Error
+                    ? err.message
+                    : "Profile photo upload failed.";
+            setImageError(message);
+            setUploadedImageUrl(null);
+            toast.error(message, { id: "image-upload-error" });
+        } finally {
+            setIsImageUploading(false);
+        }
+    };
+
+    const handleRemoveImage = () => {
+        setSelectedImage(null);
+        setPreviewUrl(null);
+        setUploadedImageUrl(null);
+        setImageError("");
+        setIsImageUploading(false);
+        if (imageInputRef.current) imageInputRef.current.value = "";
+    };
 
     const hasUppercase = /[A-Z]/.test(password);
     const hasLowercase = /[a-z]/.test(password);
@@ -702,11 +761,18 @@ export default function SignUpPage() {
 
         if (isLoading) return;
 
+        if (isImageUploading) {
+            toast.error(
+                "Please wait for the profile image upload to finish.",
+                { id: "image-upload-pending" }
+            );
+            return;
+        }
+
         const formData = new FormData(e.currentTarget);
 
         const nameValue = formData.get("name");
         const emailValue = formData.get("email");
-        const imageFile = formData.get("image");
         const passwordValue = formData.get("password");
         const roleValue = formData.get("role");
 
@@ -742,85 +808,19 @@ export default function SignUpPage() {
             return;
         }
 
-        // Validate selected image
-        if (imageFile instanceof File && imageFile.size > 0) {
-            const allowedTypes = [
-                "image/jpeg",
-                "image/png",
-                "image/webp",
-            ];
-
-            if (!allowedTypes.includes(imageFile.type)) {
-                toast.error(
-                    "Only JPG, PNG and WEBP images are allowed."
-                );
-                return;
-            }
-
-            if (imageFile.size > 5 * 1024 * 1024) {
-                toast.error("Image size must be less than 5 MB.");
-                return;
-            }
+        if (selectedImage && !uploadedImageUrl) {
+            toast.error(
+                imageError ||
+                    "Profile image upload has not completed. Please try again or remove the image.",
+                { id: "image-upload-error" }
+            );
+            return;
         }
 
         try {
             setIsLoading(true);
 
-            let imageUrl: string | undefined;
-
-            // Upload Profile Photo to ImgBB
-            if (
-                imageFile instanceof File &&
-                imageFile.size > 0
-            ) {
-                const uploadData = new FormData();
-                uploadData.append("image", imageFile);
-
-                const uploadResponse = await fetch("/api/upload", {
-                    method: "POST",
-                    body: uploadData,
-                });
-
-                const responseText = await uploadResponse.text();
-
-                let uploadResult: UploadResponse;
-
-                try {
-                    uploadResult = JSON.parse(
-                        responseText
-                    ) as UploadResponse;
-                } catch {
-                    console.error("Invalid Upload API Response:", {
-                        status: uploadResponse.status,
-                        contentType: uploadResponse.headers.get(
-                            "content-type"
-                        ),
-                        response: responseText.slice(0, 1000),
-                    });
-
-                    throw new Error(
-                        `Upload API returned an invalid response (HTTP ${uploadResponse.status}). Check your API route location and terminal.`
-                    );
-                }
-
-                if (
-                    !uploadResponse.ok ||
-                    !uploadResult.success ||
-                    !uploadResult.url
-                ) {
-                    console.error("Image Upload Failed:", uploadResult);
-
-                    toast.error(
-                        uploadResult.message ||
-                            "Profile photo upload failed.",
-                        { id: "image-upload-error" }
-                    );
-
-                    return;
-                }
-
-                imageUrl = uploadResult.url;
-            }
+            const imageUrl = uploadedImageUrl || undefined;
 
             // Create Account with Better Auth
             const { error } = await signUp.email({
@@ -830,7 +830,7 @@ export default function SignUpPage() {
                 image: imageUrl,
                 role: selectedRole,
                 callbackURL: "/dashboard",
-            });
+            } as Parameters<typeof signUp.email>[0]);
 
             if (error) {
                 console.error("Better Auth Signup Error:", error);
@@ -1065,13 +1065,63 @@ export default function SignUpPage() {
                                     accept="image/jpeg,image/png,image/webp"
                                     className="sr-only"
                                     aria-label="Choose profile photo"
-                                    onChange={(e) => {
-                                        setSelectedImage(
-                                            e.target.files?.[0] || null
-                                        );
-                                    }}
+                                    onChange={handleImageChange}
                                 />
                             </div>
+
+                            {previewUrl && (
+                                <div className="mt-2 flex items-center gap-3 rounded-xl border border-white/25 bg-white/10 p-2 backdrop-blur-sm">
+                                    <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-white/30 bg-black/20">
+                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                        <img
+                                            src={previewUrl}
+                                            alt="Profile preview"
+                                            className="h-full w-full object-cover"
+                                        />
+                                    </span>
+
+                                    <span className="min-w-0 flex-1 text-[11px] leading-5 text-white/85">
+                                        {isImageUploading
+                                            ? "Uploading image..."
+                                            : imageError
+                                              ? "Upload failed"
+                                              : uploadedImageUrl
+                                                ? "Image ready"
+                                                : "Preview"}
+                                        {imageError && (
+                                            <span className="block text-red-200">
+                                                {imageError}
+                                            </span>
+                                        )}
+                                    </span>
+
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            imageInputRef.current?.click()
+                                        }
+                                        disabled={isImageUploading}
+                                        className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg border border-white/25 bg-white/15 px-2.5 text-[11px] font-semibold text-white transition hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        {isImageUploading && (
+                                            <Loader2
+                                                size={12}
+                                                className="animate-spin"
+                                            />
+                                        )}
+                                        Change
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={handleRemoveImage}
+                                        disabled={isImageUploading}
+                                        className="inline-flex h-7 shrink-0 items-center rounded-lg border border-white/25 bg-white/15 px-2.5 text-[11px] font-semibold text-white transition hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        Remove
+                                    </button>
+                                </div>
+                            )}
 
                             <p className="mt-1.5 text-[11px] text-white/80">
                                 Optional: JPG, PNG or WEBP (Maximum 5 MB)

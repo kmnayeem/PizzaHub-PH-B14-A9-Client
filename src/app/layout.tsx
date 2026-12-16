@@ -1,9 +1,11 @@
 
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import Navbar from "@/components/Navbar";
 import { ThemeProvider } from "@/components/Theme";
+import { SessionProvider } from "@/components/SessionProvider";
 import "./globals.css";
 import Footer from "@/components/Footer";
 
@@ -41,24 +43,32 @@ export default function RootLayout({
         >
             <body className="flex min-h-screen flex-col bg-background text-foreground">
                 <ThemeProvider>
-                    <Navbar />
+                    <SessionProvider>
+                        <Suspense
+                            fallback={
+                                <div className="h-16 border-b border-border bg-card" />
+                            }
+                        >
+                            <Navbar />
+                        </Suspense>
 
-                    <main className="flex-1">
-                        {children}
-                    </main>
+                        <main className="flex-1">
+                            {children}
+                        </main>
 
-                    <Toaster
-                        position="top-right"
-                        toastOptions={{
-                            duration: 3000,
-                            style: {
-                                background: "var(--card)",
-                                color: "var(--heading)",
-                                border: "1px solid var(--border)",
-                            },
-                        }}
-                    />
-                    <Footer/>
+                        <Toaster
+                            position="top-right"
+                            toastOptions={{
+                                duration: 3000,
+                                style: {
+                                    background: "var(--card)",
+                                    color: "var(--heading)",
+                                    border: "1px solid var(--border)",
+                                },
+                            }}
+                        />
+                        <Footer />
+                    </SessionProvider>
                 </ThemeProvider>
             </body>
         </html>
