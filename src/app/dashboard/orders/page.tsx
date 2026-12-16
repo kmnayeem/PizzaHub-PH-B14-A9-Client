@@ -29,29 +29,7 @@ import {
     ORDER_STATUS_LABELS,
 } from "@/lib/constants";
 import { ui } from "@/lib/ui";
-
-type Order = {
-    id: string;
-    customerId: string;
-    customerName: string;
-    customerEmail: string;
-    vendorId: string;
-    vendorName: string;
-    vendorEmail: string;
-    productId: string;
-    productName: string;
-    productImage: string | null;
-    price: number;
-    quantity: number;
-    totalAmount: number;
-    status: string;
-    paymentMethod: string;
-    paymentStatus: string;
-    createdAt: string | null;
-    acceptedAt: string | null;
-    cancelledAt: string | null;
-    completedAt: string | null;
-};
+import type { Order } from "@/types/type";
 
 function OrderThumb({ order }: { order: Order }) {
     return order.productImage ? (

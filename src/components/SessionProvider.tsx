@@ -8,20 +8,9 @@ import {
     type ReactNode,
 } from "react";
 import { authClient } from "@/lib/auth-client";
+import type { AppUser, UserRole } from "@/types/type";
 
-export type UserRole = "customer" | "vendor" | "admin";
-
-export type AppUser = {
-    id: string;
-    name: string;
-    email: string;
-    image: string | null;
-    role: UserRole;
-    premium: boolean;
-    emailVerified?: boolean;
-    createdAt?: string | null;
-    premiumActivatedAt?: string | null;
-};
+export type { AppUser, UserRole };
 
 type SessionContextValue = {
     user: AppUser | null;

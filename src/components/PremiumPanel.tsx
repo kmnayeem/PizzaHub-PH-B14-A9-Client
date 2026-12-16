@@ -19,6 +19,7 @@ import { ErrorState, SkeletonBlock, Spinner } from "@/components/ui/States";
 import { api } from "@/lib/api";
 import { formatBDT, formatDateTime } from "@/lib/constants";
 import { ui } from "@/lib/ui";
+import type { Payment } from "@/types/type";
 
 type PremiumInfo = {
     priceId: string;
@@ -30,19 +31,6 @@ type PremiumInfo = {
     isOneTime: boolean;
     active: boolean;
     productName: string;
-};
-
-type Payment = {
-    id: string;
-    amount: number;
-    currency: string;
-    paymentStatus: string;
-    verified: boolean;
-    premiumActivated: boolean;
-    stripeSessionId: string;
-    stripePaymentIntentId: string | null;
-    createdAt: string | null;
-    verifiedAt: string | null;
 };
 
 const benefits = [

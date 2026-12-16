@@ -12,24 +12,7 @@ import { api, buildQuery } from "@/lib/api";
 import { formatBDT, formatDateTime } from "@/lib/constants";
 import { ui } from "@/lib/ui";
 
-type Payment = {
-    id: string;
-    userId: string;
-    userName: string;
-    userEmail: string;
-    stripeSessionId: string;
-    stripePaymentIntentId: string | null;
-    amount: number;
-    currency: string;
-    paymentStatus: string;
-    sessionStatus: string;
-    mode: string;
-    verified: boolean;
-    verifiedAt: string | null;
-    premiumActivated: boolean;
-    premiumActivationNote: string | null;
-    createdAt: string | null;
-};
+import type { Payment } from "@/types/type";
 
 const statusOptions = [
     { value: "", label: "All payments" },

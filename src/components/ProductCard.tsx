@@ -2,20 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Store } from "lucide-react";
 import { formatBDT } from "@/lib/constants";
+import type { ProductCardData } from "@/types/type";
 
-export type ProductCardData = {
-    id: string;
-    name: string;
-    description: string;
-    price: number;
-    category: string;
-    image: string;
-    vendorName?: string;
-    vendor?: {
-        name?: string;
-        image?: string | null;
-    };
-};
+export type { ProductCardData };
 
 export default function ProductCard({ product }: { product: ProductCardData }) {
     const vendorName =
