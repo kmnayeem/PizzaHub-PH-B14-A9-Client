@@ -1,10 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
+import { API_URL } from "@/lib/api-config";
 
-const API_URL = (
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
-).replace(/\/$/, "");
+function isSameCookieSite(requestUrl: string, apiUrl: string): boolean {
+    try {
+        const reqHost = new URL(requestUrl).hostname;
+        const apiHost = new URL(apiUrl).hostname;
+        return reqHost === apiHost;
+    } catch {
+        return false;
+    }
+}
 
 export async function proxy(request: NextRequest) {
+    // Cross-origin Express cookies (e.g. separate Vercel domains) are stored on API_URL,
+    // not on the frontend host, so DashboardShell verifies the session with credentials: "include".
+    if (!isSameCookieSite(request.url, API_URL)) {
+        return NextResponse.next();
+    }
+
     const cookie = request.headers.get("cookie") || "";
 
     if (!cookie) {

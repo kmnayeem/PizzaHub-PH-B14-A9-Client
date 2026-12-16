@@ -179,7 +179,7 @@ export default function SignUpPage() {
                 password: passwordValueString,
                 image: imageUrl,
                 role: selectedRole,
-                callbackURL: "/dashboard",
+                callbackURL: `${window.location.origin}/dashboard`,
             } as Parameters<typeof signUp.email>[0]);
 
             if (error) {
@@ -221,10 +221,12 @@ export default function SignUpPage() {
         try {
             setIsGoogleLoading(true);
 
+            const origin = window.location.origin;
+
             const { error } = await signIn.social({
                 provider: "google",
-                callbackURL: "/dashboard",
-                errorCallbackURL: "/signup",
+                callbackURL: `${origin}/dashboard`,
+                errorCallbackURL: `${origin}/signup`,
             });
 
             if (error) {

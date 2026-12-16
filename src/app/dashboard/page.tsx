@@ -109,7 +109,11 @@ export default function DashboardOverviewPage() {
         setError("");
 
         try {
-            const data = await api.get(`/api/dashboard/${user.role}`);
+            const data = await api.get<{
+                stats?: CustomerStats | VendorStats | AdminStats;
+                recentOrders?: Order[];
+                premium?: boolean;
+            }>(`/api/dashboard/${user.role}`);
             setStats(data.stats || {});
             setRecentOrders(data.recentOrders || []);
             setPremium(data.premium === true);

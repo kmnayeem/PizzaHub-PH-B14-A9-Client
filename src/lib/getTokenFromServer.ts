@@ -1,8 +1,5 @@
 import { headers } from "next/headers";
-
-const API_URL = (
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
-).replace(/\/$/, "");
+import { API_URL } from "./api-config";
 
 export const getTokenFromServer = async (): Promise<string | null> => {
     try {

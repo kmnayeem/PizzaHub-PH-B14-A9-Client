@@ -1,8 +1,8 @@
+
+import { API_URL } from "./api-config";
 import { getTokenFromClient } from "./getTokenFromClient";
 
-export const API_URL = (
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
-).replace(/\/$/, "");
+export { API_URL };
 
 export class ApiError extends Error {
     status: number;
@@ -24,11 +24,25 @@ type ApiFetchOptions = {
     cache?: RequestCache;
 };
 
-export async function apiFetch<T = any>(
+export async function apiFetch<T = unknown>(
     path: string,
     options: ApiFetchOptions = {}
 ): Promise<T> {
-    const { method = "GET", body, headers = {}, ...rest } = options;
+    const {
+        method = "GET",
+        body,
+        headers = {},
+        ...rest
+    } = options;
+
+    if (!API_URL) {
+        throw new ApiError(
+            "API configuration is missing. Set NEXT_PUBLIC_API_URL.",
+            0,
+            "API_URL_MISSING"
+        );
+    }
+
     const isFormData =
         typeof FormData !== "undefined" && body instanceof FormData;
 
@@ -36,16 +50,22 @@ export async function apiFetch<T = any>(
 
     if (
         typeof window !== "undefined" &&
-        !finalHeaders["Authorization"] &&
-        !finalHeaders["authorization"]
+        !finalHeaders.Authorization &&
+        !finalHeaders.authorization
     ) {
         const token = await getTokenFromClient();
+
         if (token) {
-            finalHeaders["Authorization"] = `Bearer ${token}`;
+            finalHeaders.Authorization = `Bearer ${token}`;
         }
     }
 
-    if (body !== undefined && !isFormData && !finalHeaders["Content-Type"]) {
+    if (
+        body !== undefined &&
+        !isFormData &&
+        !finalHeaders["Content-Type"] &&
+        !finalHeaders["content-type"]
+    ) {
         finalHeaders["Content-Type"] = "application/json";
     }
 
@@ -53,6 +73,7 @@ export async function apiFetch<T = any>(
 
     try {
         response = await fetch(`${API_URL}${path}`, {
+            ...rest,
             method,
             credentials: "include",
             headers: finalHeaders,
@@ -60,10 +81,9 @@ export async function apiFetch<T = any>(
                 body === undefined
                     ? undefined
                     : isFormData
-                      ? (body as FormData)
+                      ? body
                       : JSON.stringify(body),
             cache: "no-store",
-            ...rest,
         });
     } catch {
         throw new ApiError(
@@ -74,7 +94,7 @@ export async function apiFetch<T = any>(
     }
 
     const text = await response.text();
-    let data: any = null;
+    let data: unknown = null;
 
     if (text) {
         try {
@@ -84,11 +104,18 @@ export async function apiFetch<T = any>(
         }
     }
 
-    if (!response.ok || data?.success === false) {
+    const result = data as {
+        success?: boolean;
+        message?: string;
+        code?: string;
+    } | null;
+
+    if (!response.ok || result?.success === false) {
         throw new ApiError(
-            data?.message || `Request failed with status ${response.status}.`,
+            result?.message ||
+                `Request failed with status ${response.status}.`,
             response.status,
-            data?.code
+            result?.code
         );
     }
 
@@ -96,16 +123,19 @@ export async function apiFetch<T = any>(
 }
 
 export const api = {
-    get<T = any>(path: string, signal?: AbortSignal) {
+    get<T = unknown>(path: string, signal?: AbortSignal) {
         return apiFetch<T>(path, { method: "GET", signal });
     },
-    post<T = any>(path: string, body?: unknown) {
+
+    post<T = unknown>(path: string, body?: unknown) {
         return apiFetch<T>(path, { method: "POST", body });
     },
-    patch<T = any>(path: string, body?: unknown) {
+
+    patch<T = unknown>(path: string, body?: unknown) {
         return apiFetch<T>(path, { method: "PATCH", body });
     },
-    delete<T = any>(path: string) {
+
+    delete<T = unknown>(path: string) {
         return apiFetch<T>(path, { method: "DELETE" });
     },
 };
@@ -113,6 +143,7 @@ export const api = {
 export function uploadImage(file: File) {
     const formData = new FormData();
     formData.append("image", file);
+
     return apiFetch<{ success: true; url: string }>("/api/upload", {
         method: "POST",
         body: formData,
@@ -131,5 +162,6 @@ export function buildQuery(
     }
 
     const query = search.toString();
+
     return query ? `?${query}` : "";
 }

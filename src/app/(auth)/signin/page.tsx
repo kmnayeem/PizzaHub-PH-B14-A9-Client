@@ -97,10 +97,12 @@ function SignInForm() {
         try {
             setIsGoogleLoading(true);
 
+            const origin = window.location.origin;
+
             const { error } = await signIn.social({
                 provider: "google",
-                callbackURL: "/",
-                errorCallbackURL: "/signin",
+                callbackURL: `${origin}/`,
+                errorCallbackURL: `${origin}/signin`,
             });
 
             if (error) {
