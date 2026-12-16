@@ -4,9 +4,12 @@ import {
     createContext,
     useCallback,
     useContext,
+    useEffect,
     useMemo,
+    useState,
     type ReactNode,
 } from "react";
+import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import type { AppUser, UserRole } from "@/types/type";
 
@@ -51,23 +54,46 @@ function normalizeSessionUser(raw: any): AppUser | null {
 
 export function SessionProvider({ children }: { children: ReactNode }) {
     const { data, isPending, isRefetching, refetch } = authClient.useSession();
+    const [serverUser, setServerUser] = useState<AppUser | null>(null);
+
+    const syncServerUser = useCallback(async () => {
+        try {
+            const res = await api.get<{ user: AppUser }>("/api/users/me");
+            setServerUser(normalizeSessionUser(res?.user));
+        } catch {
+            // Keep existing session user if backend profile fetch fails temporarily
+        }
+    }, []);
+
+    useEffect(() => {
+        if (!data?.user) {
+            setServerUser(null);
+            return;
+        }
+        syncServerUser();
+    }, [data?.user, syncServerUser]);
 
     const refresh = useCallback(async () => {
         await refetch();
-    }, [refetch]);
+        await syncServerUser();
+    }, [refetch, syncServerUser]);
 
     const logout = useCallback(async () => {
         try {
             await authClient.signOut();
         } finally {
+            setServerUser(null);
             await refetch();
         }
     }, [refetch]);
 
-    const user = useMemo(
-        () => normalizeSessionUser(data?.user),
-        [data?.user]
-    );
+    const user = useMemo(() => {
+        if (!data?.user) return null;
+        if (serverUser && serverUser.id === String(data.user.id)) {
+            return serverUser;
+        }
+        return normalizeSessionUser(data.user);
+    }, [data?.user, serverUser]);
 
     const value = useMemo<SessionContextValue>(
         () => ({
