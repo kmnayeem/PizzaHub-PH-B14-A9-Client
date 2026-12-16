@@ -49,6 +49,14 @@ export function formatBDT(value: unknown) {
     })}`;
 }
 
+export function formatUSD(value: unknown) {
+    const amount = Number(value) || 0;
+    return `$${amount.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    })}`;
+}
+
 export function formatDate(value: unknown) {
     if (!value) return "—";
     const date = new Date(String(value));

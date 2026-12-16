@@ -17,7 +17,7 @@ import {
 import { useSessionUser } from "@/components/SessionProvider";
 import { ErrorState, SkeletonBlock, Spinner } from "@/components/ui/States";
 import { api } from "@/lib/api";
-import { formatBDT, formatDateTime } from "@/lib/constants";
+import { formatDateTime, formatUSD } from "@/lib/constants";
 import { ui } from "@/lib/ui";
 import type { Payment } from "@/types/type";
 
@@ -195,10 +195,10 @@ export default function PremiumPanel({
 
                         <div className="mt-6 flex flex-wrap items-end gap-3">
                             <span className="text-4xl font-extrabold tracking-tight text-heading">
-                                {formatBDT(info.amount)}
+                                {formatUSD(info.amount)}
                             </span>
                             <span className="rounded-full border border-border bg-secondary px-3 py-1 text-xs font-bold text-foreground">
-                                {info.currencyLabel}
+                                USD
                             </span>
                             <span className="text-xs text-muted">paid once</span>
                         </div>
@@ -208,11 +208,11 @@ export default function PremiumPanel({
                                 <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4">
                                     <p className="flex items-center gap-2 text-sm font-bold text-emerald-700 dark:text-emerald-300">
                                         <BadgeCheck size={18} />
-                                        Premium is active on your account
+                                        Premium Membership Active
                                     </p>
                                     <p className="mt-1 text-xs leading-5 text-muted">
-                                        You can now add pizza products and manage
-                                        your vendor menu.
+                                        You already have Premium. You can add pizza
+                                        products and manage unlimited orders.
                                     </p>
                                     <div className="mt-4 flex flex-wrap gap-2">
                                         <Link
@@ -266,7 +266,7 @@ export default function PremiumPanel({
                                         )}
                                         {buying
                                             ? "Redirecting to Stripe..."
-                                            : `Pay ${formatBDT(info.amount)} Once`}
+                                            : `Buy Premium (${formatUSD(info.amount)})`}
                                     </button>
                                     <p className="flex items-center gap-1.5 text-xs text-muted">
                                         <Lock size={12} />
@@ -320,7 +320,7 @@ export default function PremiumPanel({
                             <div className="flex items-center justify-between gap-3">
                                 <dt className="text-muted">Amount</dt>
                                 <dd className="font-semibold text-foreground">
-                                    {formatBDT(info.amount)} {info.currencyLabel}
+                                    {formatUSD(info.amount)} USD
                                 </dd>
                             </div>
                             <div className="flex items-center justify-between gap-3">
@@ -389,7 +389,7 @@ export default function PremiumPanel({
                                                 {formatDateTime(payment.createdAt)}
                                             </td>
                                             <td className={`${ui.td} font-bold`}>
-                                                {formatBDT(payment.amount / 100)}{" "}
+                                                {formatUSD(payment.amount / 100)}{" "}
                                                 {String(payment.currency || "").toUpperCase()}
                                             </td>
                                             <td className={`${ui.td} text-xs capitalize`}>

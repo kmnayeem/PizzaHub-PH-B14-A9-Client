@@ -13,7 +13,7 @@ import {
 import { useSessionUser } from "@/components/SessionProvider";
 import { ErrorState, SkeletonBlock } from "@/components/ui/States";
 import { api } from "@/lib/api";
-import { formatBDT } from "@/lib/constants";
+import { formatUSD } from "@/lib/constants";
 import { ui } from "@/lib/ui";
 
 type VerifyResult = {
@@ -184,7 +184,7 @@ function PremiumSuccessContent() {
                         <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
                             <dt className="text-muted">Amount paid</dt>
                             <dd className="font-bold text-heading">
-                                {formatBDT(payment.amount / 100)}{" "}
+                                {formatUSD(payment.amount / 100)}{" "}
                                 {String(payment.currency || "").toUpperCase()}
                             </dd>
                         </div>

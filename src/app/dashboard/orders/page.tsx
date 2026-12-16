@@ -190,6 +190,12 @@ function CustomerOrders() {
 
 function VendorOrders() {
     const [orders, setOrders] = useState<Order[]>([]);
+    const [freeOrderLimit, setFreeOrderLimit] = useState<{
+        limit: number;
+        used: number;
+        remaining: number;
+        unlimited: boolean;
+    } | null>(null);
     const [status, setStatus] = useState("");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -204,11 +210,20 @@ function VendorOrders() {
         setError("");
         try {
             const query = buildQuery({ status });
-            const data = await api.get<{ orders: Order[] }>(
+            const data = await api.get<{
+                orders: Order[];
+                freeOrderLimit?: {
+                    limit: number;
+                    used: number;
+                    remaining: number;
+                    unlimited: boolean;
+                };
+            }>(
                 `/api/vendor/orders${query}`,
                 signal
             );
             setOrders(data.orders || []);
+            setFreeOrderLimit(data.freeOrderLimit || null);
         } catch (err) {
             if (err instanceof DOMException && err.name === "AbortError") return;
             setError(
@@ -273,6 +288,34 @@ function VendorOrders() {
 
     return (
         <>
+            {freeOrderLimit && (
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm">
+                    {freeOrderLimit.unlimited ? (
+                        <p className="font-semibold text-emerald-700 dark:text-emerald-300">
+                            Premium Membership Active — Unlimited orders enabled
+                        </p>
+                    ) : (
+                        <>
+                            <p className="text-foreground">
+                                Free Vendor Order Limit:{" "}
+                                <span className="font-bold">
+                                    {freeOrderLimit.used} / {freeOrderLimit.limit}
+                                </span>{" "}
+                                used ({freeOrderLimit.remaining} remaining)
+                            </p>
+                            {freeOrderLimit.remaining === 0 && (
+                                <Link
+                                    href="/dashboard/premium"
+                                    className={ui.btnSmallPrimary}
+                                >
+                                    Buy Premium
+                                </Link>
+                            )}
+                        </>
+                    )}
+                </div>
+            )}
+
             <div className="mb-4 flex flex-wrap items-end gap-3">
                 <div>
                     <label htmlFor="order-status-filter" className={ui.label}>

@@ -159,7 +159,7 @@ function VendorProducts() {
                     description={
                         premium
                             ? "Add your first pizza. It will be reviewed by an admin before appearing on the menu."
-                            : "Activate Vendor Premium, then add your first pizza for admin approval."
+                            : "Vendor Premium is required to publish new pizzas for admin approval."
                     }
                     icon={<Plus size={20} />}
                     action={
@@ -168,11 +168,7 @@ function VendorProducts() {
                                 <Plus size={16} />
                                 Add Product
                             </Link>
-                        ) : (
-                            <Link href="/dashboard/premium" className={ui.btnPrimary}>
-                                Get Vendor Premium
-                            </Link>
-                        )
+                        ) : undefined
                     }
                 />
             ) : (

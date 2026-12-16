@@ -15,14 +15,12 @@ const exploreLinks = [
     { label: "Home", href: "/" },
     { label: "Browse Pizzas", href: "/browse" },
     { label: "Dashboard", href: "/dashboard" },
-    { label: "Premium", href: "/premium" },
 ];
 
 const vendorLinks = [
     { label: "Become a Seller", href: "/signup" },
     { label: "Seller Dashboard", href: "/dashboard" },
     { label: "Add Product", href: "/dashboard/products/new" },
-    { label: "Premium Upgrade", href: "/dashboard/premium" },
 ];
 
 const supportLinks = [

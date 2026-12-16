@@ -84,6 +84,13 @@ function ProductDetailContent() {
             return;
         }
 
+        if (user.role === "vendor") {
+            toast.error("Vendor accounts cannot place customer pizza orders.", {
+                id: "vendor-order-blocked",
+            });
+            return;
+        }
+
         setOrdering(true);
 
         try {
@@ -275,13 +282,18 @@ function ProductDetailContent() {
                         <button
                             type="button"
                             onClick={handleOrder}
-                            disabled={ordering}
+                            disabled={ordering || user?.role === "vendor"}
                             className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-bold text-primary-foreground shadow-md transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none"
                         >
                             {ordering ? (
                                 <>
                                     <Spinner size={16} />
                                     Placing order...
+                                </>
+                            ) : user?.role === "vendor" ? (
+                                <>
+                                    <ShoppingBag size={17} />
+                                    Vendors Cannot Order
                                 </>
                             ) : (
                                 <>

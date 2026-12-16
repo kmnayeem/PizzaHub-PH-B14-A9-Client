@@ -284,20 +284,19 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
             <div className="flex items-center gap-3">
                 {avatar}
                 <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-heading">
-                        {user.name || "PizzaHub user"}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        <p className="truncate text-sm font-bold text-heading">
+                            {user.name || "PizzaHub user"}
+                        </p>
+                        {user.premium && (
+                            <StatusBadge value="true" kind="premium" />
+                        )}
+                    </div>
                     <p className="truncate text-xs text-muted">{user.email}</p>
                 </div>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
                 <StatusBadge value={user.role} kind="role" />
-                {user.role === "vendor" && (
-                    <StatusBadge
-                        value={user.premium ? "true" : "false"}
-                        kind="premium"
-                    />
-                )}
             </div>
         </div>
     );

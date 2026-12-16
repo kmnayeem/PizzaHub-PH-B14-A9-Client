@@ -175,6 +175,24 @@ export default function DashboardOverviewPage() {
     if (loading) {
         return (
             <div className="space-y-5">
+                {!premium && (
+                    <div className="flex flex-col gap-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h2 className="flex items-center gap-2 text-base font-bold text-heading">
+                                <BadgeCheck size={19} className="text-amber-600 dark:text-amber-300" />
+                                Unlock Vendor Premium
+                            </h2>
+                            <p className="mt-1 text-sm leading-6 text-muted">
+                                Purchase Premium once to publish pizzas and manage
+                                unlimited orders.
+                            </p>
+                        </div>
+                        <Link href="/dashboard/premium" className={ui.btnPrimary}>
+                            Get Premium
+                        </Link>
+                    </div>
+                )}
+
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     {Array.from({ length: 4 }).map((_, i) => (
                         <div
@@ -199,6 +217,24 @@ export default function DashboardOverviewPage() {
 
         return (
             <div className="space-y-5">
+                {!premium && (
+                    <div className="flex flex-col gap-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h2 className="flex items-center gap-2 text-base font-bold text-heading">
+                                <BadgeCheck size={19} className="text-amber-600 dark:text-amber-300" />
+                                Unlock Vendor Premium
+                            </h2>
+                            <p className="mt-1 text-sm leading-6 text-muted">
+                                Purchase Premium once to publish pizzas and manage
+                                unlimited orders.
+                            </p>
+                        </div>
+                        <Link href="/dashboard/premium" className={ui.btnPrimary}>
+                            Get Premium
+                        </Link>
+                    </div>
+                )}
+
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <StatCard
                         label="Total Orders"
@@ -259,8 +295,8 @@ export default function DashboardOverviewPage() {
                                 Unlock Vendor Premium
                             </h2>
                             <p className="mt-1 text-sm leading-6 text-muted">
-                                Premium is a one-time payment that lets you publish pizzas
-                                for admin approval.
+                                Purchase Premium once to publish pizzas and manage
+                                unlimited orders.
                             </p>
                         </div>
                         <Link href="/dashboard/premium" className={ui.btnPrimary}>

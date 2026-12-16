@@ -9,7 +9,7 @@ import {
     ListSkeleton,
 } from "@/components/ui/States";
 import { api, buildQuery } from "@/lib/api";
-import { formatBDT, formatDateTime } from "@/lib/constants";
+import { formatDateTime, formatUSD } from "@/lib/constants";
 import { ui } from "@/lib/ui";
 
 import type { Payment } from "@/types/type";
@@ -162,7 +162,7 @@ export default function AdminPaymentsPage() {
                                                 </p>
                                             </td>
                                             <td className={`${ui.td} font-bold text-primary`}>
-                                                {formatBDT(payment.amount / 100)}{" "}
+                                                {formatUSD(payment.amount / 100)}{" "}
                                                 <span className="text-[11px] font-semibold text-muted">
                                                     {String(payment.currency || "").toUpperCase()}
                                                 </span>

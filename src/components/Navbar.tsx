@@ -214,18 +214,21 @@ export default function Navbar() {
                                     className="absolute right-0 top-full mt-2 w-64 overflow-hidden rounded-2xl border border-border bg-card p-2 shadow-2xl"
                                 >
                                     <div className="rounded-xl bg-secondary/60 px-3 py-2.5">
-                                        <p className="truncate text-sm font-bold text-heading">
-                                            {user.name || "PizzaHub user"}
-                                        </p>
+                                        <div className="flex items-center gap-2">
+                                            <p className="truncate text-sm font-bold text-heading">
+                                                {user.name || "PizzaHub user"}
+                                            </p>
+                                            {user.premium && (
+                                                <span className="shrink-0 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300">
+                                                    Premium
+                                                </span>
+                                            )}
+                                        </div>
                                         <p className="truncate text-xs text-muted">
                                             {user.email}
                                         </p>
                                         <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-primary">
                                             {user.role}
-                                            {user.role === "vendor" &&
-                                                (user.premium
-                                                    ? " • Premium"
-                                                    : " • Free")}
                                         </p>
                                     </div>
 
